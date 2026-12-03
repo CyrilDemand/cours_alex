@@ -1,0 +1,78 @@
+<header class="topbar">
+  <button
+    class="icon-btn menu-btn"
+    type="button"
+    aria-label="Ouvrir le sommaire"
+    (click)="sidebarOpen.set(!sidebarOpen())"
+  >
+    ☰
+  </button>
+  <a routerLink="/" class="brand">
+    <span class="brand-logo" aria-hidden="true">01</span>
+    <span class="brand-text">Architecture des ordinateurs</span>
+  </a>
+  <nav class="topnav">
+    <a routerLink="/outils/convertisseur" routerLinkActive="active">Convertisseur</a>
+  </nav>
+  <button
+    class="icon-btn"
+    type="button"
+    [attr.aria-label]="
+      theme.theme() === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre'
+    "
+    (click)="theme.toggle()"
+  >
+    {{ theme.theme() === 'dark' ? '☀' : '☾' }}
+  </button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <input
+      class="search"
+      type="search"
+      placeholder="Rechercher une leçon…"
+      aria-label="Rechercher une leçon"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    />
+
+    @if (content.manifest.isLoading()) {
+      <p class="muted">Chargement du sommaire…</p>
+    } @else if (content.manifest.error()) {
+      <p class="muted">Impossible de charger le sommaire.</p>
+    }
+
+    <nav aria-label="Sommaire du cours">
+      @for (chapter of filtered(); track chapter.id; let i = $index) {
+        <details class="nav-chapter" [open]="query() || chapter.id === activeChapter() || null">
+          <summary>
+            <span class="nav-chapter-num">{{ i + 1 }}</span>
+            {{ chapter.title }}
+          </summary>
+          <ul>
+            @for (lesson of chapter.lessons; track lesson.slug) {
+              <li>
+                <a [routerLink]="content.lessonUrl(chapter, lesson)" routerLinkActive="active">
+                  {{ lesson.title }}
+                </a>
+              </li>
+            }
+          </ul>
+        </details>
+      } @empty {
+        @if (query()) {
+          <p class="muted">Aucune leçon ne correspond à « {{ query() }} ».</p>
+        }
+      }
+    </nav>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <div class="backdrop" (click)="sidebarOpen.set(false)"></div>
+  }
+
+  <main class="main">
+    <router-outlet />
+  </main>
+</div>

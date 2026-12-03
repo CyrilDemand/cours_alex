@@ -1,0 +1,94 @@
+# AGENTS.md
+
+Guide pour les agents IA (Claude Code, Codex, Cursor…) qui travaillent sur ce dépôt.
+Langue du projet : **français** (contenu, UI, commits, commentaires).
+
+## Le projet
+
+Site de cours **« Introduction à l'architecture des ordinateurs »** : représentation de l'information
+(binaire, hexadécimal, octal), encodage du texte (ASCII, Unicode, UTF-8) et inspection de fichiers
+sous Linux (`xxd`, `hexdump`, `od`, `file`…).
+
+Le contenu est le cœur du projet. Il est écrit en **Markdown** et rendu par le front Angular,
+avec des composants enrichis : encadrés, accordéons, tableaux, code coloré.
+
+## Structure
+
+```
+.
+├── frontend/                      Angular 22 (standalone, signals, zoneless)
+│   ├── public/content/            ← LE CONTENU DU COURS
+│   │   ├── manifest.json          sommaire : chapitres → leçons (ordre = ordre du cours)
+│   │   └── <chapitre>/<leçon>.md  une leçon = un fichier Markdown
+│   ├── src/app/core/              services : contenu, rendu Markdown, thème
+│   ├── src/app/layout/            shell : en-tête + barre latérale (sommaire, recherche)
+│   ├── src/app/pages/             home, lesson, converter (outil interactif), not-found
+│   ├── src/styles/                thème (variables CSS clair/sombre), prose, coloration
+│   ├── nginx.conf                 serveur de prod : SPA + proxy /api → backend
+│   └── Dockerfile
+├── backend/                       Spring Boot 4 / Java 21 (API, optionnelle pour l'instant)
+│   ├── src/main/java/fr/cours/archi/
+│   └── Dockerfile
+├── docs/CONTENT_GUIDE.md          syntaxe Markdown du cours (encadrés, accordéons…)
+└── docker-compose.yml             backend + frontend (nginx) → port ${HTTP_PORT:-8080}
+```
+
+## Commandes
+
+| Action | Commande |
+|---|---|
+| Front en dev (http://localhost:4200) | `cd frontend && npm install && npm start` |
+| Build front | `cd frontend && npm run build` |
+| Tests front (Vitest) | `cd frontend && npm test -- --watch=false` |
+| Back en dev (http://localhost:8080) | `cd backend && ./mvnw spring-boot:run` |
+| Tests back | `cd backend && ./mvnw verify` |
+| Tout en Docker | `docker compose up -d --build` |
+
+En dev, le front n'appelle pas encore le back. Si une page en a besoin, ajouter un
+`proxy.conf.json` (`/api` → `http://localhost:8080`) dans `angular.json`.
+
+## Ajouter ou modifier du contenu (cas le plus fréquent)
+
+1. Créer `frontend/public/content/<id-chapitre>/<slug>.md`.
+2. Le déclarer dans `frontend/public/content/manifest.json` (`slug`, `title`, `summary`, `minutes`, `tags`).
+3. URL de la leçon : `/cours/<id-chapitre>/<slug>`.
+4. Respecter la syntaxe de [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md).
+
+Règles de contenu :
+- Ne **pas** mettre de titre `#` (h1) dans le Markdown : il vient de `title` dans le manifest. Commencer par `##`.
+- Les `##` / `###` alimentent le sommaire « Sur cette page ».
+- Chaque leçon finit par une section `## Exercices` : un bloc `:::exercise`, puis les solutions dans `:::details Solutions`.
+- **Vérifier chaque valeur** (conversion, octet, sortie de commande). Une erreur dans un cours d'archi est grave :
+  recalculer, et quand c'est possible exécuter la commande Linux pour copier sa vraie sortie.
+- Liens internes en absolu : `/cours/02-texte/01-ascii`, `/outils/convertisseur`.
+- Tutoiement, phrases courtes, un concept par section.
+
+## Conventions de code
+
+### Front (Angular)
+- Composants **standalone**, fichiers sans suffixe (`lesson.ts`, `lesson.html`, `lesson.scss`), classe `XxxPage` pour les pages.
+- État avec les **signals** (`signal`, `computed`, `input()`), données HTTP avec `httpResource`. Pas de `NgModule`, pas de Zone.js.
+- Templates avec le control flow `@if` / `@for` / `@let`.
+- Pages chargées en lazy via `loadComponent` dans `app.routes.ts`.
+- Styles : utiliser les variables CSS de `src/styles/_theme.scss` (`--accent`, `--border`, `--bg-elevated`…), jamais de couleurs en dur, pour garder le thème sombre cohérent.
+- Le rendu Markdown est dans `core/markdown.service.ts` (marked + highlight.js). Pour un nouveau type de bloc `:::xxx`, l'ajouter là, le styler dans `_theme.scss` et le documenter dans `docs/CONTENT_GUIDE.md`.
+- Nouveau langage de coloration : l'enregistrer dans `markdown.service.ts` (import `highlight.js/lib/languages/...`).
+- Formatage : Prettier (`.prettierrc`, largeur 100, quotes simples).
+
+### Back (Spring Boot)
+- Java 21, package racine `fr.cours.archi`, contrôleurs REST sous `/api/...` (nginx proxifie `/api/`).
+- DTO en `record`, validation `jakarta.validation`.
+- Un test `@WebMvcTest` par contrôleur.
+- Santé : `/actuator/health` (utilisé par le healthcheck Docker).
+
+## À faire / pistes
+
+- Le back ne sert aujourd'hui qu'un exemple (`POST /api/encode`). Il est prévu pour : quiz avec correction,
+  suivi de progression, recherche plein texte, upload d'un fichier pour en afficher le dump hexa.
+- Composants interactifs intégrables dans le Markdown (mini-convertisseur dans une leçon, visualiseur d'octets).
+
+## Avant de terminer une tâche
+
+- `npm run build` et `npm test -- --watch=false` dans `frontend/` passent.
+- `./mvnw verify` dans `backend/` passe si le back a été touché.
+- Nouveau contenu : la leçon s'affiche, figure dans le manifest, et ses valeurs ont été vérifiées.

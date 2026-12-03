@@ -1,0 +1,43 @@
+@if (content.manifest.hasValue()) {
+  @let m = content.manifest.value();
+  <section class="hero">
+    <p class="eyebrow">Cours</p>
+    <h1>{{ m.title }}</h1>
+    <p class="lead">{{ m.description }}</p>
+    @if (content.flatLessons()[0]; as first) {
+      <a class="btn" [routerLink]="content.lessonUrl(first.chapter, first.lesson)"
+        >Commencer le cours →</a
+      >
+    }
+  </section>
+
+  <section class="chapters">
+    @for (chapter of m.chapters; track chapter.id; let i = $index) {
+      <article class="chapter-card">
+        <header>
+          <span class="num">{{ i + 1 }}</span>
+          <div>
+            <h2>{{ chapter.title }}</h2>
+            @if (chapter.description) {
+              <p>{{ chapter.description }}</p>
+            }
+          </div>
+        </header>
+        <ol>
+          @for (lesson of chapter.lessons; track lesson.slug) {
+            <li>
+              <a [routerLink]="content.lessonUrl(chapter, lesson)">{{ lesson.title }}</a>
+              @if (lesson.minutes) {
+                <small>{{ lesson.minutes }} min</small>
+              }
+            </li>
+          }
+        </ol>
+      </article>
+    }
+  </section>
+} @else if (content.manifest.error()) {
+  <p>Impossible de charger le sommaire du cours.</p>
+} @else {
+  <p>Chargement…</p>
+}

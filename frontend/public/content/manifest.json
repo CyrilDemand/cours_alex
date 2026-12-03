@@ -1,0 +1,62 @@
+{
+  "title": "Introduction à l'architecture des ordinateurs",
+  "description": "Comprendre comment un ordinateur représente l'information : bits, octets, bases de numération, encodage du texte (ASCII, Unicode, UTF-8), et observer tout ça directement dans des fichiers sous Linux.",
+  "chapters": [
+    {
+      "id": "01-representation",
+      "title": "Représenter l'information",
+      "description": "Bits, octets et bases de numération.",
+      "lessons": [
+        {
+          "slug": "01-bits-octets",
+          "title": "Bits, octets et binaire",
+          "summary": "Pourquoi l'ordinateur compte en base 2, et comment lire un nombre binaire.",
+          "minutes": 15,
+          "tags": ["binaire", "bases"]
+        },
+        {
+          "slug": "02-hexadecimal",
+          "title": "Hexadécimal et octal",
+          "summary": "Des notations compactes pour écrire du binaire sans s'arracher les yeux.",
+          "minutes": 15,
+          "tags": ["hexa", "octal", "bases"]
+        }
+      ]
+    },
+    {
+      "id": "02-texte",
+      "title": "Encoder du texte",
+      "description": "Du caractère à l'octet : ASCII, Unicode, UTF-8.",
+      "lessons": [
+        {
+          "slug": "01-ascii",
+          "title": "La table ASCII",
+          "summary": "128 caractères codés sur 7 bits, la base de tout le reste.",
+          "minutes": 15,
+          "tags": ["ascii", "encodage"]
+        },
+        {
+          "slug": "02-unicode-utf8",
+          "title": "Unicode et UTF-8",
+          "summary": "Un numéro pour chaque caractère du monde, et une façon astucieuse de le stocker.",
+          "minutes": 25,
+          "tags": ["unicode", "utf-8", "encodage"]
+        }
+      ]
+    },
+    {
+      "id": "03-linux",
+      "title": "Explorer les fichiers sous Linux",
+      "description": "Voir les octets d'un fichier avec les outils en ligne de commande.",
+      "lessons": [
+        {
+          "slug": "01-inspecter-fichiers",
+          "title": "Inspecter un fichier : xxd, hexdump, od",
+          "summary": "Les commandes pour afficher le contenu brut d'un fichier en hexa ou en binaire.",
+          "minutes": 20,
+          "tags": ["linux", "xxd", "hexdump", "od"]
+        }
+      ]
+    }
+  ]
+}

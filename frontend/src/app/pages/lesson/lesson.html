@@ -1,0 +1,70 @@
+@let r = ref();
+
+<div class="lesson-layout">
+  <article class="lesson">
+    @if (r) {
+      <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a routerLink="/">Cours</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ r.chapter.title }}</span>
+      </nav>
+      <header class="lesson-header">
+        <h1>{{ r.lesson.title }}</h1>
+        @if (r.lesson.summary) {
+          <p class="lead">{{ r.lesson.summary }}</p>
+        }
+        <div class="meta">
+          @if (r.lesson.minutes) {
+            <span>⏱ {{ r.lesson.minutes }} min</span>
+          }
+          @for (tag of r.lesson.tags ?? []; track tag) {
+            <span class="tag">{{ tag }}</span>
+          }
+        </div>
+      </header>
+    }
+
+    @if (source.isLoading()) {
+      <p class="muted">Chargement…</p>
+    } @else if (source.error()) {
+      <div class="callout callout-danger">
+        <p class="callout-title">Leçon introuvable</p>
+        <p>Cette leçon n'existe pas (encore). <a routerLink="/">Retour au sommaire</a>.</p>
+      </div>
+    } @else if (rendered(); as doc) {
+      <div class="prose" [innerHTML]="doc.html" (click)="onContentClick($event)"></div>
+    }
+
+    @if (r && (r.prev || r.next)) {
+      <nav class="pager" aria-label="Navigation entre leçons">
+        @if (r.prev; as p) {
+          <a class="pager-link prev" [routerLink]="content.lessonUrl(p.chapter, p.lesson)">
+            <small>← Précédent</small>
+            <span>{{ p.lesson.title }}</span>
+          </a>
+        }
+        @if (r.next; as n) {
+          <a class="pager-link next" [routerLink]="content.lessonUrl(n.chapter, n.lesson)">
+            <small>Suivant →</small>
+            <span>{{ n.lesson.title }}</span>
+          </a>
+        }
+      </nav>
+    }
+  </article>
+
+  @if (rendered()?.toc?.length) {
+    <aside class="toc" aria-label="Sur cette page">
+      <p class="toc-title">Sur cette page</p>
+      <ul>
+        @for (entry of rendered()!.toc; track entry.id) {
+          <li [class.sub]="entry.level === 3">
+            <a [href]="'#' + entry.id" (click)="$event.preventDefault(); scrollTo(entry.id)">
+              {{ entry.text }}
+            </a>
+          </li>
+        }
+      </ul>
+    </aside>
+  }
+</div>

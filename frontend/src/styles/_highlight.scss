@@ -1,0 +1,54 @@
+// Coloration syntaxique (highlight.js), adaptée aux deux thèmes.
+.hljs {
+  --hl-keyword: #7c3aed;
+  --hl-string: #15803d;
+  --hl-number: #c2410c;
+  --hl-comment: #64748b;
+  --hl-title: #1d4ed8;
+  --hl-built: #0e7490;
+}
+
+:root[data-theme='dark'] .hljs {
+  --hl-keyword: #c4b5fd;
+  --hl-string: #86efac;
+  --hl-number: #fdba74;
+  --hl-comment: #7c8aa3;
+  --hl-title: #93c5fd;
+  --hl-built: #67e8f9;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-meta {
+  color: var(--hl-keyword);
+}
+
+.hljs-string,
+.hljs-attr,
+.hljs-template-variable {
+  color: var(--hl-string);
+}
+
+.hljs-number,
+.hljs-symbol {
+  color: var(--hl-number);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-function {
+  color: var(--hl-title);
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-variable {
+  color: var(--hl-built);
+}

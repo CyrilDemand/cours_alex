@@ -1,0 +1,134 @@
+# Guide de rédaction du contenu
+
+Les leçons sont des fichiers Markdown (GitHub Flavored Markdown) dans `frontend/public/content/`,
+déclarés dans `manifest.json`. Ce guide liste tout ce que le rendu sait afficher.
+
+## Manifest
+
+```json
+{
+  "id": "02-texte",
+  "title": "Encoder du texte",
+  "description": "Du caractère à l'octet.",
+  "lessons": [
+    {
+      "slug": "01-ascii",
+      "title": "La table ASCII",
+      "summary": "Une phrase affichée sous le titre.",
+      "minutes": 15,
+      "tags": ["ascii", "encodage"]
+    }
+  ]
+}
+```
+
+- `id` = nom du dossier, `slug` = nom du fichier sans `.md`. Préfixer par un numéro (`01-`, `02-`) pour garder l'ordre lisible.
+- La recherche de la barre latérale porte sur le titre du chapitre, le titre, le résumé et les tags.
+
+## Titres
+
+Pas de `#` : le titre h1 vient du manifest. Utiliser `##` (sections) et `###` (sous-sections),
+qui forment le sommaire de droite. Les ids d'ancre sont générés automatiquement (`## Le BOM` → `#le-bom`).
+
+## Encadrés
+
+```markdown
+:::note Titre optionnel
+Contenu **Markdown** quelconque.
+:::
+```
+
+| Type | Couleur | Titre par défaut | Usage |
+|---|---|---|---|
+| `note` | bleu | Note | Remarque, précision |
+| `info` | cyan | Info | Culture, contexte |
+| `tip` | vert | Astuce | Raccourci, méthode pratique |
+| `warning` | orange | Attention | Piège fréquent |
+| `danger` | rouge | Danger | Commande destructrice, erreur grave |
+| `definition` | violet | Définition | Définition d'un terme |
+| `example` | turquoise | Exemple | Exemple détaillé |
+| `exercise` | rose | Exercice | Énoncé d'exercice |
+
+## Accordéons
+
+```markdown
+:::details Solution
+Contenu replié par défaut.
+:::
+
+:::details-open Tableau de référence
+Contenu déplié par défaut.
+:::
+```
+
+## Imbrication
+
+Le bloc extérieur prend **plus de `:`** que le bloc intérieur :
+
+```markdown
+::::details Exemple complet
+Du texte…
+
+:::tip
+Un encadré dans un accordéon.
+:::
+::::
+```
+
+## Tableaux
+
+Tableaux GFM classiques ; ils défilent horizontalement sur mobile. Aligner les nombres à droite avec `---:`.
+
+```markdown
+| Décimal | Hexa |
+|---:|:---:|
+| 255 | `FF` |
+```
+
+## Code
+
+Blocs avec langage : `bash`, `sh`, `c`, `java`, `python`, `json`, `asm` (x86), `text`.
+Utiliser `text` pour les dumps (`xxd`, `od`) et les calculs posés.
+
+## Liens
+
+- Vers une leçon : `[ASCII](/cours/02-texte/01-ascii)`
+- Vers une section : `[le BOM](/cours/02-texte/02-unicode-utf8#le-bom)` ou `[plus haut](#le-bom)`
+- Vers l'outil : `[convertisseur](/outils/convertisseur)`
+
+## Images
+
+Les placer dans `frontend/public/content/<chapitre>/img/` et les référencer en absolu :
+`![Schéma](/content/01-representation/img/octet.svg)`. Préférer le SVG.
+
+## Modèle de leçon
+
+```markdown
+## Pourquoi ce sujet ?
+
+Accroche concrète.
+
+:::definition Terme
+Définition courte.
+:::
+
+## Notion principale
+
+Explication, tableau, exemple en `bash`.
+
+:::warning Piège
+…
+:::
+
+## Exercices
+
+:::exercise
+1. …
+2. …
+:::
+
+:::details Solutions
+1. …
+2. …
+:::
+```

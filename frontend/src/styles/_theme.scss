@@ -1,0 +1,228 @@
+// Variables de thème (clair / sombre) + styles de base.
+:root {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Menlo, Consolas, monospace;
+  --topbar-h: 3.5rem;
+  --sidebar-w: 18rem;
+  --content-w: 52rem;
+
+  --bg: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-hover: #eef2f7;
+  --bg-code: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #5b6b82;
+  --accent: #2563eb;
+  --accent-soft: #e0eaff;
+  --accent-contrast: #ffffff;
+
+  --note: #2563eb;
+  --info: #0891b2;
+  --tip: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --definition: #7c3aed;
+  --example: #0d9488;
+  --exercise: #db2777;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1120;
+  --bg-elevated: #111827;
+  --bg-hover: #1e293b;
+  --bg-code: #1a2234;
+  --border: #263247;
+  --text: #e5e9f0;
+  --text-muted: #94a3b8;
+  --accent: #60a5fa;
+  --accent-soft: #1e3a5f;
+  --accent-contrast: #0b1120;
+
+  --note: #60a5fa;
+  --info: #22d3ee;
+  --tip: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --definition: #a78bfa;
+  --example: #2dd4bf;
+  --exercise: #f472b6;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--topbar-h) + 1rem);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+}
+
+kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  background: var(--bg-elevated);
+}
+
+pre {
+  overflow-x: auto;
+  padding: 1rem 1.1rem;
+  border-radius: 0.6rem;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  line-height: 1.5;
+}
+
+// Tableaux (utilisés par le Markdown et par les pages Angular)
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  th,
+  td {
+    padding: 0.55rem 0.85rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--bg-elevated);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
+  }
+
+  tbody tr:hover {
+    background: var(--bg-hover);
+  }
+}
+
+// Encadrés : :::note, :::tip, :::warning…
+.callout {
+  --c: var(--note);
+  margin: 1.25rem 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 4px solid var(--c);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  @each $kind in note, info, tip, warning, danger, definition, example, exercise {
+    &.callout-#{$kind} {
+      --c: var(--#{$kind});
+    }
+  }
+}
+
+.callout-title {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  color: var(--c);
+}
+
+// Accordéons : :::details
+.accordion {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--bg-elevated);
+
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: '▸';
+      color: var(--accent);
+      transition: transform 0.15s;
+    }
+
+    &:hover {
+      background: var(--bg-hover);
+      border-radius: 0.6rem;
+    }
+  }
+
+  &[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  &[open] > summary {
+    border-bottom: 1px solid var(--border);
+    border-radius: 0.6rem 0.6rem 0 0;
+  }
+}
+
+.accordion-body {
+  padding: 0.25rem 1.1rem 0.5rem;
+}

@@ -1,0 +1,63 @@
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { DomSanitizer, Title } from '@angular/platform-browser';
+import { Router, RouterLink } from '@angular/router';
+import { ContentService } from '../../core/content.service';
+import { MarkdownService } from '../../core/markdown.service';
+
+/** Affiche une leçon Markdown : `/cours/:chapter/:lesson` → `public/content/<chapter>/<lesson>.md`. */
+@Component({
+  selector: 'app-lesson-page',
+  imports: [RouterLink],
+  templateUrl: './lesson.html',
+  styleUrl: './lesson.scss',
+})
+export class LessonPage {
+  readonly chapter = input.required<string>();
+  readonly lesson = input.required<string>();
+
+  protected readonly content = inject(ContentService);
+  private readonly markdown = inject(MarkdownService);
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly router = inject(Router);
+  private readonly title = inject(Title);
+
+  protected readonly ref = computed(() => this.content.find(this.chapter(), this.lesson()));
+
+  protected readonly source = httpResource.text(() =>
+    this.content.markdownUrl(this.chapter(), this.lesson()),
+  );
+
+  protected readonly rendered = computed(() => {
+    if (!this.source.hasValue()) return undefined;
+    const { html, toc } = this.markdown.render(this.source.value());
+    // Le contenu provient uniquement des fichiers Markdown du dépôt : on lui fait confiance.
+    return { html: this.sanitizer.bypassSecurityTrustHtml(html), toc };
+  });
+
+  constructor() {
+    effect(() => {
+      const ref = this.ref();
+      if (ref) this.title.setTitle(`${ref.lesson.title} — Architecture des ordinateurs`);
+    });
+  }
+
+  /** Les liens internes du Markdown passent par le routeur (pas de rechargement complet). */
+  protected onContentClick(event: MouseEvent): void {
+    const link = (event.target as HTMLElement).closest('a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || link.target) return;
+    const href = link.getAttribute('href') ?? '';
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      this.scrollTo(href.slice(1));
+    } else if (href.startsWith('/')) {
+      event.preventDefault();
+      this.router.navigateByUrl(href);
+    }
+  }
+
+  protected scrollTo(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', `${location.pathname}#${id}`);
+  }
+}

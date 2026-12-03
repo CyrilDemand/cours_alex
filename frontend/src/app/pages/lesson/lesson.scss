@@ -1,0 +1,131 @@
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--content-w)) 14rem;
+  gap: 3rem;
+  justify-content: center;
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+
+  a {
+    color: inherit;
+  }
+}
+
+.lesson-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+
+  h1 {
+    margin: 0.5rem 0;
+  }
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin: 0.5rem 0 0.75rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.tag {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+
+  small {
+    color: var(--text-muted);
+  }
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  &.next {
+    grid-column: 2;
+    text-align: right;
+  }
+}
+
+.toc {
+  position: sticky;
+  top: calc(var(--topbar-h) + 2rem);
+  align-self: start;
+  max-height: calc(100vh - var(--topbar-h) - 4rem);
+  overflow-y: auto;
+  font-size: 0.85rem;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  li a {
+    display: block;
+    padding: 0.2rem 0.75rem;
+    color: var(--text-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  li.sub a {
+    padding-left: 1.5rem;
+  }
+}
+
+.toc-title {
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 1200px) {
+  .lesson-layout {
+    grid-template-columns: minmax(0, var(--content-w));
+  }
+
+  .toc {
+    display: none;
+  }
+}

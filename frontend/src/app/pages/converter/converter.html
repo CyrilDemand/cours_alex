@@ -1,0 +1,94 @@
+<div class="page">
+  <h1>Convertisseur</h1>
+  <p class="lead">
+    Manipule les bases et observe comment un texte est réellement stocké en mémoire, octet par
+    octet.
+  </p>
+
+  <section class="card">
+    <h2>Bases de numération</h2>
+    <div class="base-grid">
+      @for (b of bases; track b.base) {
+        <label class="field" [class.invalid]="invalidBase() === b.base">
+          <span
+            >{{ b.label }} <small>base {{ b.base }}</small></span
+          >
+          <div class="input-wrap">
+            @if (b.prefix) {
+              <code class="prefix">{{ b.prefix }}</code>
+            }
+            <input
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              [value]="display(b.base)"
+              (input)="onNumberInput(b.base, $any($event.target).value)"
+              (blur)="editing.set(null)"
+            />
+          </div>
+        </label>
+      }
+    </div>
+    @if (value() !== null) {
+      <p class="bits">
+        <span class="muted"
+          >{{ bitCount() }} bit(s) significatif(s) — {{ bitGroups().length }} octet(s) :</span
+        >
+        @for (g of bitGroups(); track $index) {
+          <code class="byte">{{ g }}</code>
+        }
+      </p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Texte → Unicode → UTF-8</h2>
+    <label class="field">
+      <span>Texte</span>
+      <input type="text" [value]="text()" (input)="text.set($any($event.target).value)" />
+    </label>
+    <p class="muted">
+      {{ rows().length }} caractère(s) → <strong>{{ totalBytes() }} octet(s)</strong> en UTF-8.
+    </p>
+
+    @if (rows().length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Caractère</th>
+              <th>Point de code</th>
+              <th>Décimal</th>
+              <th>UTF-8 (hexa)</th>
+              <th>UTF-8 (binaire)</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track $index) {
+              <tr>
+                <td class="char">{{ charLabel(r.char) }}</td>
+                <td>
+                  <code>{{ codePointLabel(r.codePoint) }}</code>
+                </td>
+                <td>{{ r.codePoint }}</td>
+                <td>
+                  @for (b of r.bytes; track $index) {
+                    <code class="byte">{{ hex(b) }}</code>
+                  }
+                </td>
+                <td>
+                  @for (b of r.bytes; track $index) {
+                    <code class="byte">{{ bin(b) }}</code>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Ce qu'afficherait <code>echo -n "…" | xxd</code></h3>
+      <pre class="dump"><code>{{ xxdDump() }}</code></pre>
+    }
+  </section>
+</div>

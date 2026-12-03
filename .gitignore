@@ -1,0 +1,13 @@
+# Environnement
+.env
+.DS_Store
+.idea/
+*.iml
+
+# Front
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Back
+backend/target/
