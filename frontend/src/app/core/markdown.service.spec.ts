@@ -12,7 +12,7 @@ describe('MarkdownService', () => {
     expect(toc[1].level).toBe(3);
   });
 
-  it("décode les entités HTML dans le sommaire", () => {
+  it('décode les entités HTML dans le sommaire', () => {
     const { toc } = md.render("## C'est quoi `<T>` & co ?");
     expect(toc[0].text).toBe("C'est quoi <T> & co ?");
   });
