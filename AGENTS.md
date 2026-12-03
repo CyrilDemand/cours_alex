@@ -5,24 +5,27 @@ Langue du projet : **français** (contenu, UI, commits, commentaires).
 
 ## Le projet
 
-Site de cours **« Introduction à l'architecture des ordinateurs »** : représentation de l'information
-(binaire, hexadécimal, octal), encodage du texte (ASCII, Unicode, UTF-8) et inspection de fichiers
-sous Linux (`xxd`, `hexdump`, `od`, `file`…).
+Plateforme de **cours d'informatique pour débutants** (public : étudiant en DUT/BUT informatique).
+Plusieurs cours indépendants : Architecture des ordinateurs (binaire, hexa, ASCII, Unicode, fichiers
+sous Linux), Développement Java, Clean Code, Spring Boot, Git… Chaque cours a ses chapitres et ses leçons.
 
 Le contenu est le cœur du projet. Il est écrit en **Markdown** et rendu par le front Angular,
 avec des composants enrichis : encadrés, accordéons, tableaux, code coloré.
+Niveau : débutant. Expliquer chaque terme la première fois, partir d'exemples concrets.
 
 ## Structure
 
 ```
 .
 ├── frontend/                      Angular 22 (standalone, signals, zoneless)
-│   ├── public/content/            ← LE CONTENU DU COURS
-│   │   ├── manifest.json          sommaire : chapitres → leçons (ordre = ordre du cours)
-│   │   └── <chapitre>/<leçon>.md  une leçon = un fichier Markdown
+│   ├── public/content/            ← LE CONTENU
+│   │   ├── courses.json           catalogue : la liste des cours (ordre = ordre d'affichage)
+│   │   └── <cours>/
+│   │       ├── manifest.json      sommaire du cours : chapitres → leçons
+│   │       └── <chapitre>/<leçon>.md   une leçon = un fichier Markdown
 │   ├── src/app/core/              services : contenu, rendu Markdown, thème
-│   ├── src/app/layout/            shell : en-tête + barre latérale (sommaire, recherche)
-│   ├── src/app/pages/             home, lesson, converter (outil interactif), not-found
+│   ├── src/app/layout/            shell : en-tête + barre latérale (cours ou sommaire, recherche)
+│   ├── src/app/pages/             home (catalogue), course, lesson, converter (outil), not-found
 │   ├── src/styles/                thème (variables CSS clair/sombre), prose, coloration
 │   ├── nginx.conf                 serveur de prod : SPA + proxy /api → backend
 │   └── Dockerfile
@@ -40,6 +43,7 @@ avec des composants enrichis : encadrés, accordéons, tableaux, code coloré.
 | Front en dev (http://localhost:4200) | `cd frontend && npm install && npm start` |
 | Build front | `cd frontend && npm run build` |
 | Tests front (Vitest) | `cd frontend && npm test -- --watch=false` |
+| Vérifier le contenu (manifests, liens) | `cd frontend && npm run check:content` |
 | Back en dev (http://localhost:8080) | `cd backend && ./mvnw spring-boot:run` |
 | Tests back | `cd backend && ./mvnw verify` |
 | Tout en Docker | `docker compose up -d --build` |
@@ -49,10 +53,16 @@ En dev, le front n'appelle pas encore le back. Si une page en a besoin, ajouter 
 
 ## Ajouter ou modifier du contenu (cas le plus fréquent)
 
-1. Créer `frontend/public/content/<id-chapitre>/<slug>.md`.
-2. Le déclarer dans `frontend/public/content/manifest.json` (`slug`, `title`, `summary`, `minutes`, `tags`).
-3. URL de la leçon : `/cours/<id-chapitre>/<slug>`.
+Nouvelle leçon dans un cours existant :
+1. Créer `frontend/public/content/<cours>/<id-chapitre>/<slug>.md`.
+2. La déclarer dans `frontend/public/content/<cours>/manifest.json` (`slug`, `title`, `summary`, `minutes`, `tags`).
+3. URL de la leçon : `/cours/<cours>/<id-chapitre>/<slug>`.
 4. Respecter la syntaxe de [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md).
+
+Nouveau cours :
+1. L'ajouter dans `frontend/public/content/courses.json` (`id`, `title`, `description`, `icon` de 1 à 3 caractères, `level`, `tags`).
+2. Créer `frontend/public/content/<id>/manifest.json` et au moins une leçon.
+3. URL du cours : `/cours/<id>`. Aucun code à modifier.
 
 Règles de contenu :
 - Ne **pas** mettre de titre `#` (h1) dans le Markdown : il vient de `title` dans le manifest. Commencer par `##`.
@@ -60,7 +70,9 @@ Règles de contenu :
 - Chaque leçon finit par une section `## Exercices` : un bloc `:::exercise`, puis les solutions dans `:::details Solutions`.
 - **Vérifier chaque valeur** (conversion, octet, sortie de commande). Une erreur dans un cours d'archi est grave :
   recalculer, et quand c'est possible exécuter la commande Linux pour copier sa vraie sortie.
-- Liens internes en absolu : `/cours/02-texte/01-ascii`, `/outils/convertisseur`.
+- Liens internes en absolu : `/cours/architecture-ordinateurs/02-texte/01-ascii`, `/cours/java`, `/outils/convertisseur`.
+- Code Java/Spring des leçons : le compiler et l'exécuter pour vérifier les sorties affichées en commentaire.
+- Faire des liens entre cours quand c'est pertinent (ex. types primitifs Java ↔ complément à deux).
 - Tutoiement, phrases courtes, un concept par section.
 
 ## Conventions de code
@@ -86,9 +98,11 @@ Règles de contenu :
 - Le back ne sert aujourd'hui qu'un exemple (`POST /api/encode`). Il est prévu pour : quiz avec correction,
   suivi de progression, recherche plein texte, upload d'un fichier pour en afficher le dump hexa.
 - Composants interactifs intégrables dans le Markdown (mini-convertisseur dans une leçon, visualiseur d'octets).
+- Cours à étoffer : Java (héritage, interfaces, exceptions, tests JUnit), Clean Code (SOLID, tests),
+  Spring Boot (Spring Data JPA, tests, sécurité), Git (rebase, pull requests). Idées de cours : SQL, Linux, algorithmique, HTML/CSS.
 
 ## Avant de terminer une tâche
 
 - `npm run build` et `npm test -- --watch=false` dans `frontend/` passent.
 - `./mvnw verify` dans `backend/` passe si le back a été touché.
-- Nouveau contenu : la leçon s'affiche, figure dans le manifest, et ses valeurs ont été vérifiées.
+- Nouveau contenu : `npm run check:content` passe, la leçon s'affiche, et ses valeurs ont été vérifiées.

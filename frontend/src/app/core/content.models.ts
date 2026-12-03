@@ -1,12 +1,29 @@
-/** Structure de `public/content/manifest.json`. */
-export interface CourseManifest {
+/** `public/content/courses.json` : le catalogue de tous les cours. */
+export interface Catalog {
+  siteName: string;
   title: string;
   description: string;
+  courses: CourseInfo[];
+}
+
+export interface CourseInfo {
+  /** Identifiant = nom du dossier dans `public/content/` (ex. `java`). */
+  id: string;
+  title: string;
+  description: string;
+  /** Deux ou trois caractères affichés dans la pastille du cours. */
+  icon: string;
+  level?: string;
+  tags?: string[];
+}
+
+/** `public/content/<cours>/manifest.json` : le sommaire d'un cours. */
+export interface CourseManifest {
   chapters: Chapter[];
 }
 
 export interface Chapter {
-  /** Identifiant = nom du dossier dans `public/content/` (ex. `01-representation`). */
+  /** Identifiant = nom du dossier dans `public/content/<cours>/` (ex. `01-representation`). */
   id: string;
   title: string;
   description?: string;
@@ -23,12 +40,15 @@ export interface LessonMeta {
   tags?: string[];
 }
 
-/** Une leçon resituée dans son chapitre, avec ses voisines pour la navigation. */
-export interface LessonRef {
+export interface LessonPosition {
   chapter: Chapter;
   lesson: LessonMeta;
-  prev?: { chapter: Chapter; lesson: LessonMeta };
-  next?: { chapter: Chapter; lesson: LessonMeta };
+}
+
+/** Une leçon resituée dans son chapitre, avec ses voisines pour la navigation. */
+export interface LessonRef extends LessonPosition {
+  prev?: LessonPosition;
+  next?: LessonPosition;
 }
 
 export interface TocEntry {

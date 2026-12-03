@@ -1,0 +1,18 @@
+{
+  "chapters": [
+    {
+      "id": "01-bases",
+      "title": "Les bases de Git",
+      "description": "Versionner son code en local puis le partager sur GitHub.",
+      "lessons": [
+        {
+          "slug": "01-commandes-essentielles",
+          "title": "Les commandes essentielles",
+          "summary": "Dépôt, commit, branche, fusion, GitHub : le minimum pour travailler seul ou en équipe.",
+          "minutes": 30,
+          "tags": ["git", "github", "branches"]
+        }
+      ]
+    }
+  ]
+}

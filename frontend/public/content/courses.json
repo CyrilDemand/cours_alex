@@ -1,0 +1,47 @@
+{
+  "siteName": "cours.alex",
+  "title": "Les bases de l'informatique",
+  "description": "Des cours courts et concrets pour bien démarrer en BUT informatique : comment marche une machine, programmer en Java, écrire du code propre, créer une API avec Spring Boot et travailler avec Git.",
+  "courses": [
+    {
+      "id": "architecture-ordinateurs",
+      "title": "Architecture des ordinateurs",
+      "description": "Bits, octets, binaire, hexadécimal, ASCII, Unicode, et observer tout ça dans de vrais fichiers sous Linux.",
+      "icon": "01",
+      "level": "Débutant",
+      "tags": ["binaire", "hexa", "unicode", "linux"]
+    },
+    {
+      "id": "java",
+      "title": "Développement Java",
+      "description": "Les bases du langage : types, variables, conditions, boucles, méthodes, classes et collections.",
+      "icon": "J",
+      "level": "Débutant",
+      "tags": ["java", "poo"]
+    },
+    {
+      "id": "clean-code",
+      "title": "Clean Code",
+      "description": "Écrire du code que les autres (et toi dans 6 mois) comprennent : nommage, fonctions courtes, pas de duplication.",
+      "icon": "✓",
+      "level": "Débutant",
+      "tags": ["qualité", "bonnes pratiques"]
+    },
+    {
+      "id": "spring-boot",
+      "title": "Spring Boot",
+      "description": "Créer une API REST en Java : injection de dépendances, contrôleurs, services, et lancer le tout.",
+      "icon": "{}",
+      "level": "Intermédiaire",
+      "tags": ["java", "spring", "api", "web"]
+    },
+    {
+      "id": "git",
+      "title": "Git",
+      "description": "Versionner son code et travailler à plusieurs : commits, branches, GitHub, et les commandes du quotidien.",
+      "icon": "⎇",
+      "level": "Débutant",
+      "tags": ["git", "github", "outils"]
+    }
+  ]
+}

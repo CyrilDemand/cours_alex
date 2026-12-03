@@ -1,0 +1,25 @@
+{
+  "chapters": [
+    {
+      "id": "01-bases",
+      "title": "Les bases du langage",
+      "description": "Écrire, compiler et lancer ses premiers programmes Java.",
+      "lessons": [
+        {
+          "slug": "01-premiers-pas",
+          "title": "Premiers pas : variables, conditions, boucles",
+          "summary": "Le programme minimal, les types de base et les structures de contrôle.",
+          "minutes": 25,
+          "tags": ["java", "types", "boucles"]
+        },
+        {
+          "slug": "02-classes-objets",
+          "title": "Classes, objets et collections",
+          "summary": "Créer ses propres types, protéger ses données, et ranger des objets dans des listes et des maps.",
+          "minutes": 30,
+          "tags": ["java", "poo", "collections"]
+        }
+      ]
+    }
+  ]
+}

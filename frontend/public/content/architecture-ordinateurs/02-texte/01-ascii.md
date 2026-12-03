@@ -60,7 +60,7 @@ printf '\x48\x69\n'       # Hi
 
 128 caractères suffisent pour l'anglais, mais pas pour `é`, `ç`, `ß`, `ж`, `中` ou `😀`. Des **extensions sur 8 bits** sont apparues (ISO-8859-1 / Latin-1, Windows-1252…), chacune utilisant les codes 128–255 différemment. Résultat : un même octet `0xE9` vaut `é` dans un encodage et `щ` dans un autre. C'est l'origine des textes illisibles du type `Ã©tÃ©` (*mojibake*).
 
-La solution moderne s'appelle **Unicode** : c'est la [leçon suivante](/cours/02-texte/02-unicode-utf8).
+La solution moderne s'appelle **Unicode** : c'est la [leçon suivante](/cours/architecture-ordinateurs/02-texte/02-unicode-utf8).
 
 ## Exercices
 

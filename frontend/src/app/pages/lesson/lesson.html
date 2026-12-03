@@ -6,6 +6,10 @@
       <nav class="breadcrumb" aria-label="Fil d'Ariane">
         <a routerLink="/">Cours</a>
         <span aria-hidden="true">/</span>
+        @if (content.course(); as c) {
+          <a [routerLink]="content.courseUrl(c.id)">{{ c.title }}</a>
+          <span aria-hidden="true">/</span>
+        }
         <span>{{ r.chapter.title }}</span>
       </nav>
       <header class="lesson-header">
@@ -29,7 +33,10 @@
     } @else if (source.error()) {
       <div class="callout callout-danger">
         <p class="callout-title">Leçon introuvable</p>
-        <p>Cette leçon n'existe pas (encore). <a routerLink="/">Retour au sommaire</a>.</p>
+        <p>
+          Cette leçon n'existe pas (encore).
+          <a [routerLink]="content.courseUrl(course())">Retour au sommaire</a>.
+        </p>
       </div>
     } @else if (rendered(); as doc) {
       <div class="prose" [innerHTML]="doc.html" (click)="onContentClick($event)"></div>

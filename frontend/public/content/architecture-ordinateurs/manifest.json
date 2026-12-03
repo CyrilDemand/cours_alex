@@ -1,25 +1,52 @@
 {
-  "title": "Introduction à l'architecture des ordinateurs",
-  "description": "Comprendre comment un ordinateur représente l'information : bits, octets, bases de numération, encodage du texte (ASCII, Unicode, UTF-8), et observer tout ça directement dans des fichiers sous Linux.",
   "chapters": [
     {
       "id": "01-representation",
       "title": "Représenter l'information",
-      "description": "Bits, octets et bases de numération.",
+      "description": "Bits, octets, bases de numération, entiers signés et ordre des octets.",
       "lessons": [
         {
           "slug": "01-bits-octets",
           "title": "Bits, octets et binaire",
           "summary": "Pourquoi l'ordinateur compte en base 2, et comment lire un nombre binaire.",
           "minutes": 15,
-          "tags": ["binaire", "bases"]
+          "tags": [
+            "binaire",
+            "bases"
+          ]
         },
         {
           "slug": "02-hexadecimal",
           "title": "Hexadécimal et octal",
           "summary": "Des notations compactes pour écrire du binaire sans s'arracher les yeux.",
           "minutes": 15,
-          "tags": ["hexa", "octal", "bases"]
+          "tags": [
+            "hexa",
+            "octal",
+            "bases"
+          ]
+        },
+        {
+          "slug": "03-entiers-signes",
+          "title": "Entiers signés et complément à deux",
+          "summary": "Comment l'ordinateur représente les nombres négatifs, et ce qui se passe quand un calcul déborde.",
+          "minutes": 20,
+          "tags": [
+            "binaire",
+            "complément à deux",
+            "overflow"
+          ]
+        },
+        {
+          "slug": "04-boutisme",
+          "title": "Boutisme : l'ordre des octets",
+          "summary": "Big-endian, little-endian : dans quel ordre un nombre de plusieurs octets est rangé en mémoire.",
+          "minutes": 15,
+          "tags": [
+            "endianness",
+            "octets",
+            "od"
+          ]
         }
       ]
     },
@@ -33,14 +60,21 @@
           "title": "La table ASCII",
           "summary": "128 caractères codés sur 7 bits, la base de tout le reste.",
           "minutes": 15,
-          "tags": ["ascii", "encodage"]
+          "tags": [
+            "ascii",
+            "encodage"
+          ]
         },
         {
           "slug": "02-unicode-utf8",
           "title": "Unicode et UTF-8",
           "summary": "Un numéro pour chaque caractère du monde, et une façon astucieuse de le stocker.",
           "minutes": 25,
-          "tags": ["unicode", "utf-8", "encodage"]
+          "tags": [
+            "unicode",
+            "utf-8",
+            "encodage"
+          ]
         }
       ]
     },
@@ -54,7 +88,12 @@
           "title": "Inspecter un fichier : xxd, hexdump, od",
           "summary": "Les commandes pour afficher le contenu brut d'un fichier en hexa ou en binaire.",
           "minutes": 20,
-          "tags": ["linux", "xxd", "hexdump", "od"]
+          "tags": [
+            "linux",
+            "xxd",
+            "hexdump",
+            "od"
+          ]
         }
       ]
     }

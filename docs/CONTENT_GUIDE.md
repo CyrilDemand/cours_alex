@@ -1,9 +1,25 @@
 # Guide de rédaction du contenu
 
-Les leçons sont des fichiers Markdown (GitHub Flavored Markdown) dans `frontend/public/content/`,
-déclarés dans `manifest.json`. Ce guide liste tout ce que le rendu sait afficher.
+Les leçons sont des fichiers Markdown (GitHub Flavored Markdown) dans `frontend/public/content/<cours>/`,
+déclarés dans le `manifest.json` du cours. Ce guide liste tout ce que le rendu sait afficher.
 
-## Manifest
+## Catalogue des cours (`content/courses.json`)
+
+```json
+{
+  "id": "java",
+  "title": "Développement Java",
+  "description": "Une ou deux phrases affichées sur la carte du cours.",
+  "icon": "J",
+  "level": "Débutant",
+  "tags": ["java", "poo"]
+}
+```
+
+- `id` = nom du dossier du cours dans `content/`.
+- `icon` : 1 à 3 caractères affichés dans la pastille (`01`, `J`, `{}`…).
+
+## Manifest d'un cours (`content/<cours>/manifest.json`)
 
 ```json
 {
@@ -22,7 +38,7 @@ déclarés dans `manifest.json`. Ce guide liste tout ce que le rendu sait affich
 }
 ```
 
-- `id` = nom du dossier, `slug` = nom du fichier sans `.md`. Préfixer par un numéro (`01-`, `02-`) pour garder l'ordre lisible.
+- `id` = nom du dossier du chapitre, `slug` = nom du fichier sans `.md`. Préfixer par un numéro (`01-`, `02-`) pour garder l'ordre lisible.
 - La recherche de la barre latérale porte sur le titre du chapitre, le titre, le résumé et les tags.
 
 ## Titres
@@ -92,14 +108,15 @@ Utiliser `text` pour les dumps (`xxd`, `od`) et les calculs posés.
 
 ## Liens
 
-- Vers une leçon : `[ASCII](/cours/02-texte/01-ascii)`
-- Vers une section : `[le BOM](/cours/02-texte/02-unicode-utf8#le-bom)` ou `[plus haut](#le-bom)`
+- Vers une leçon : `[ASCII](/cours/architecture-ordinateurs/02-texte/01-ascii)`
+- Vers un cours : `[Java](/cours/java)`
+- Vers une section : `[le BOM](/cours/architecture-ordinateurs/02-texte/02-unicode-utf8#le-bom)` ou `[plus haut](#le-bom)`
 - Vers l'outil : `[convertisseur](/outils/convertisseur)`
 
 ## Images
 
-Les placer dans `frontend/public/content/<chapitre>/img/` et les référencer en absolu :
-`![Schéma](/content/01-representation/img/octet.svg)`. Préférer le SVG.
+Les placer dans `frontend/public/content/<cours>/<chapitre>/img/` et les référencer en absolu :
+`![Schéma](/content/architecture-ordinateurs/01-representation/img/octet.svg)`. Préférer le SVG.
 
 ## Modèle de leçon
 

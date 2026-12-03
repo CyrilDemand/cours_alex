@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { MarkdownService } from '../../core/markdown.service';
 
-/** Affiche une leçon Markdown : `/cours/:chapter/:lesson` → `public/content/<chapter>/<lesson>.md`. */
+/** Affiche une leçon : `/cours/:course/:chapter/:lesson` → `public/content/<course>/<chapter>/<lesson>.md`. */
 @Component({
   selector: 'app-lesson-page',
   imports: [RouterLink],
@@ -13,6 +13,7 @@ import { MarkdownService } from '../../core/markdown.service';
   styleUrl: './lesson.scss',
 })
 export class LessonPage {
+  readonly course = input.required<string>();
   readonly chapter = input.required<string>();
   readonly lesson = input.required<string>();
 
@@ -25,7 +26,7 @@ export class LessonPage {
   protected readonly ref = computed(() => this.content.find(this.chapter(), this.lesson()));
 
   protected readonly source = httpResource.text(() =>
-    this.content.markdownUrl(this.chapter(), this.lesson()),
+    this.content.markdownUrl(this.course(), this.chapter(), this.lesson()),
   );
 
   protected readonly rendered = computed(() => {
@@ -38,7 +39,8 @@ export class LessonPage {
   constructor() {
     effect(() => {
       const ref = this.ref();
-      if (ref) this.title.setTitle(`${ref.lesson.title} — Architecture des ordinateurs`);
+      if (ref)
+        this.title.setTitle(`${ref.lesson.title} — ${this.content.course()?.title ?? 'Cours'}`);
     });
   }
 

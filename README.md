@@ -1,8 +1,9 @@
-# Introduction à l'architecture des ordinateurs
+# Les bases de l'informatique
 
-Site de cours : binaire, hexadécimal, ASCII, Unicode/UTF-8 et inspection de fichiers sous Linux.
+Plateforme de cours pour débuter en BUT informatique : architecture des ordinateurs, Java, Clean Code,
+Spring Boot, Git… En ligne sur https://cours.alex.cyrildemand.fr
 
-- **Front** : Angular 22, contenu en Markdown (`frontend/public/content/`)
+- **Front** : Angular 22, contenu en Markdown (`frontend/public/content/<cours>/`)
 - **Back** : Spring Boot 4 / Java 21 (API, prête pour les futures fonctionnalités)
 - **Déploiement** : Docker Compose (nginx + Spring Boot)
 
@@ -22,8 +23,10 @@ docker compose up -d --build                  # http://localhost:8080
 
 ## Écrire une leçon
 
-1. Ajouter `frontend/public/content/<chapitre>/<slug>.md`
-2. La déclarer dans `frontend/public/content/manifest.json`
+1. Ajouter `frontend/public/content/<cours>/<chapitre>/<slug>.md`
+2. La déclarer dans `frontend/public/content/<cours>/manifest.json`
+
+Nouveau cours : l'ajouter dans `frontend/public/content/courses.json`, puis créer son dossier et son `manifest.json`.
 
 Syntaxe (encadrés, accordéons, tableaux…) : [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md).
 Conventions pour les agents IA et les humains : [AGENTS.md](AGENTS.md).

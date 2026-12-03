@@ -1,0 +1,18 @@
+{
+  "chapters": [
+    {
+      "id": "01-principes",
+      "title": "Les principes de base",
+      "description": "Les réflexes qui rendent un code lisible et facile à modifier.",
+      "lessons": [
+        {
+          "slug": "01-code-lisible",
+          "title": "Écrire du code lisible",
+          "summary": "Nommer, découper, éviter la duplication et les valeurs magiques, commenter le pourquoi.",
+          "minutes": 25,
+          "tags": ["nommage", "fonctions", "DRY"]
+        }
+      ]
+    }
+  ]
+}

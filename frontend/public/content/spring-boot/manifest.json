@@ -1,0 +1,18 @@
+{
+  "chapters": [
+    {
+      "id": "01-demarrer",
+      "title": "Démarrer avec Spring Boot",
+      "description": "Comprendre ce que fait Spring et créer une première API REST.",
+      "lessons": [
+        {
+          "slug": "01-premiere-api",
+          "title": "Ta première API REST",
+          "summary": "Injection de dépendances, contrôleur, service : une API de tâches qui répond en JSON.",
+          "minutes": 30,
+          "tags": ["spring", "api", "rest", "java"]
+        }
+      ]
+    }
+  ]
+}

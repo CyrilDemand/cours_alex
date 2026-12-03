@@ -37,6 +37,12 @@
   font-size: 0.85rem;
 }
 
+.brand-logo {
+  min-width: 2rem;
+  width: auto;
+  padding: 0 0.3rem;
+}
+
 .topnav {
   margin-left: auto;
   display: flex;
@@ -86,6 +92,64 @@
   padding: 1rem 0.75rem 2rem;
   border-right: 1px solid var(--border);
   background: var(--bg-elevated);
+}
+
+.back {
+  display: block;
+  margin: 0 0.5rem 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.course-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0.25rem 0.9rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.course-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0 0.3rem;
+  border-radius: 0.45rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.course-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
 }
 
 .search {

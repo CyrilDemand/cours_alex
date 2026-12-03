@@ -1,0 +1,55 @@
+@let info = content.course();
+
+@if (info) {
+  <section class="hero">
+    <a routerLink="/" class="back">← Tous les cours</a>
+    <div class="title-row">
+      <span class="num big">{{ info.icon }}</span>
+      <div>
+        <h1>{{ info.title }}</h1>
+        @if (info.level) {
+          <small class="muted">{{ info.level }}</small>
+        }
+      </div>
+    </div>
+    <p class="lead">{{ info.description }}</p>
+    @if (content.flatLessons()[0]; as first) {
+      <a class="btn" [routerLink]="content.lessonUrl(first.chapter, first.lesson)"
+        >Commencer le cours →</a
+      >
+    }
+  </section>
+}
+
+@if (content.manifest.hasValue()) {
+  <section class="chapters">
+    @for (chapter of content.chapters(); track chapter.id; let i = $index) {
+      <article class="chapter-card">
+        <header>
+          <span class="num">{{ i + 1 }}</span>
+          <div>
+            <h2>{{ chapter.title }}</h2>
+            @if (chapter.description) {
+              <p>{{ chapter.description }}</p>
+            }
+          </div>
+        </header>
+        <ol>
+          @for (lesson of chapter.lessons; track lesson.slug) {
+            <li>
+              <a [routerLink]="content.lessonUrl(chapter, lesson)">{{ lesson.title }}</a>
+              @if (lesson.minutes) {
+                <small>{{ lesson.minutes }} min</small>
+              }
+            </li>
+          }
+        </ol>
+      </article>
+    }
+  </section>
+} @else if (content.manifest.error() || (content.catalog.hasValue() && !info)) {
+  <h1>Cours introuvable</h1>
+  <p>Ce cours n'existe pas (encore). <a routerLink="/">Voir tous les cours</a>.</p>
+} @else {
+  <p class="muted">Chargement…</p>
+}

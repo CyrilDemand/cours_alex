@@ -1,43 +1,36 @@
-@if (content.manifest.hasValue()) {
-  @let m = content.manifest.value();
+@if (content.catalog.hasValue()) {
+  @let catalog = content.catalog.value();
   <section class="hero">
-    <p class="eyebrow">Cours</p>
-    <h1>{{ m.title }}</h1>
-    <p class="lead">{{ m.description }}</p>
-    @if (content.flatLessons()[0]; as first) {
-      <a class="btn" [routerLink]="content.lessonUrl(first.chapter, first.lesson)"
-        >Commencer le cours →</a
-      >
-    }
+    <p class="eyebrow">{{ catalog.siteName }}</p>
+    <h1>{{ catalog.title }}</h1>
+    <p class="lead">{{ catalog.description }}</p>
   </section>
 
-  <section class="chapters">
-    @for (chapter of m.chapters; track chapter.id; let i = $index) {
-      <article class="chapter-card">
+  <section class="cards">
+    @for (course of catalog.courses; track course.id) {
+      <a class="card" [routerLink]="content.courseUrl(course.id)">
         <header>
-          <span class="num">{{ i + 1 }}</span>
+          <span class="num">{{ course.icon }}</span>
           <div>
-            <h2>{{ chapter.title }}</h2>
-            @if (chapter.description) {
-              <p>{{ chapter.description }}</p>
+            <h2>{{ course.title }}</h2>
+            @if (course.level) {
+              <small class="level">{{ course.level }}</small>
             }
           </div>
         </header>
-        <ol>
-          @for (lesson of chapter.lessons; track lesson.slug) {
-            <li>
-              <a [routerLink]="content.lessonUrl(chapter, lesson)">{{ lesson.title }}</a>
-              @if (lesson.minutes) {
-                <small>{{ lesson.minutes }} min</small>
-              }
-            </li>
-          }
-        </ol>
-      </article>
+        <p>{{ course.description }}</p>
+        @if (course.tags?.length) {
+          <div class="tags">
+            @for (tag of course.tags; track tag) {
+              <span class="tag">{{ tag }}</span>
+            }
+          </div>
+        }
+      </a>
     }
   </section>
-} @else if (content.manifest.error()) {
-  <p>Impossible de charger le sommaire du cours.</p>
+} @else if (content.catalog.error()) {
+  <p>Impossible de charger la liste des cours.</p>
 } @else {
   <p>Chargement…</p>
 }

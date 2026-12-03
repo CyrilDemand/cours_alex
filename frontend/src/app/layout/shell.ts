@@ -1,12 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { filter, map } from 'rxjs';
+import { filter } from 'rxjs';
 import { ContentService } from '../core/content.service';
 import { ThemeService } from '../core/theme.service';
 import { slugify } from '../core/slugify';
 
-/** Mise en page globale : en-tête, barre latérale (sommaire du cours) et zone de contenu. */
+/**
+ * Mise en page globale : en-tête, barre latérale et zone de contenu.
+ * Dans un cours, la barre latérale affiche son sommaire ; ailleurs, la liste des cours.
+ */
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -21,20 +23,11 @@ export class Shell {
   protected readonly query = signal('');
   protected readonly sidebarOpen = signal(false);
 
-  private readonly url = toSignal(
-    this.router.events.pipe(
-      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects),
-    ),
-    { initialValue: this.router.url },
-  );
+  private readonly q = computed(() => slugify(this.query()));
 
-  /** Chapitre de la leçon affichée : son accordéon reste ouvert. */
-  protected readonly activeChapter = computed(() => this.url().split('/')[2] ?? '');
-
-  /** Sommaire filtré par la recherche (titre, résumé, tags). */
-  protected readonly filtered = computed(() => {
-    const q = slugify(this.query());
+  /** Sommaire du cours courant filtré par la recherche (titre, résumé, tags). */
+  protected readonly filteredChapters = computed(() => {
+    const q = this.q();
     const chapters = this.content.chapters();
     if (!q) return chapters;
     return chapters
@@ -45,6 +38,16 @@ export class Shell {
         ),
       }))
       .filter((c) => c.lessons.length > 0);
+  });
+
+  /** Liste des cours filtrée par la recherche. */
+  protected readonly filteredCourses = computed(() => {
+    const q = this.q();
+    return this.content
+      .courses()
+      .filter(
+        (c) => !q || slugify([c.title, c.description, ...(c.tags ?? [])].join(' ')).includes(q),
+      );
   });
 
   constructor() {

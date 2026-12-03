@@ -49,6 +49,15 @@ interface ContainerToken extends Tokens.Generic {
   tokens: Tokens.Generic[];
 }
 
+/** Le sommaire est affiché en texte brut : on retire les entités HTML (`&#39;` → `'`). */
+function decodeEntities(s: string): string {
+  return s.replace(/&(#\d+|#x[\da-f]+|amp|lt|gt|quot|apos);/gi, (_, e: string) => {
+    const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+    if (e[0] !== '#') return named[e.toLowerCase()];
+    return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1));
+  });
+}
+
 function escapeHtml(s: string): string {
   return s.replace(
     /[&<>"]/g,
@@ -125,7 +134,7 @@ export class MarkdownService {
             used.set(id, n + 1);
             if (n > 0) id = `${id}-${n}`;
             if (depth === 2 || depth === 3) {
-              toc.push({ id, text: inner.replace(/<[^>]+>/g, ''), level: depth });
+              toc.push({ id, text: decodeEntities(inner.replace(/<[^>]+>/g, '')), level: depth });
             }
             return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true">#</a>${inner}</h${depth}>\n`;
           },

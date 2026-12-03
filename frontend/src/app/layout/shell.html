@@ -2,16 +2,21 @@
   <button
     class="icon-btn menu-btn"
     type="button"
-    aria-label="Ouvrir le sommaire"
+    aria-label="Ouvrir le menu"
     (click)="sidebarOpen.set(!sidebarOpen())"
   >
     ☰
   </button>
   <a routerLink="/" class="brand">
-    <span class="brand-logo" aria-hidden="true">01</span>
-    <span class="brand-text">Architecture des ordinateurs</span>
+    <span class="brand-logo" aria-hidden="true">{{ content.course()?.icon ?? '01' }}</span>
+    <span class="brand-text">
+      {{ content.catalog.hasValue() ? content.catalog.value().siteName : 'Cours' }}
+    </span>
   </a>
   <nav class="topnav">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+      >Cours</a
+    >
     <a routerLink="/outils/convertisseur" routerLinkActive="active">Convertisseur</a>
   </nav>
   <button
@@ -28,44 +33,77 @@
 
 <div class="layout">
   <aside class="sidebar" [class.open]="sidebarOpen()">
+    @if (content.courseId(); as courseId) {
+      <a routerLink="/" class="back">← Tous les cours</a>
+      @if (content.course(); as course) {
+        <a class="course-title" [routerLink]="content.courseUrl(course.id)">
+          <span class="course-icon">{{ course.icon }}</span>
+          {{ course.title }}
+        </a>
+      }
+    }
+
     <input
       class="search"
       type="search"
-      placeholder="Rechercher une leçon…"
-      aria-label="Rechercher une leçon"
+      [placeholder]="content.courseId() ? 'Rechercher une leçon…' : 'Rechercher un cours…'"
+      aria-label="Rechercher"
       [value]="query()"
       (input)="query.set($any($event.target).value)"
     />
 
-    @if (content.manifest.isLoading()) {
-      <p class="muted">Chargement du sommaire…</p>
-    } @else if (content.manifest.error()) {
-      <p class="muted">Impossible de charger le sommaire.</p>
-    }
-
-    <nav aria-label="Sommaire du cours">
-      @for (chapter of filtered(); track chapter.id; let i = $index) {
-        <details class="nav-chapter" [open]="query() || chapter.id === activeChapter() || null">
-          <summary>
-            <span class="nav-chapter-num">{{ i + 1 }}</span>
-            {{ chapter.title }}
-          </summary>
-          <ul>
-            @for (lesson of chapter.lessons; track lesson.slug) {
-              <li>
-                <a [routerLink]="content.lessonUrl(chapter, lesson)" routerLinkActive="active">
-                  {{ lesson.title }}
-                </a>
-              </li>
-            }
-          </ul>
-        </details>
-      } @empty {
-        @if (query()) {
-          <p class="muted">Aucune leçon ne correspond à « {{ query() }} ».</p>
-        }
+    @if (content.courseId()) {
+      @if (content.manifest.isLoading()) {
+        <p class="muted">Chargement du sommaire…</p>
+      } @else if (content.manifest.error()) {
+        <p class="muted">Ce cours n'existe pas (encore).</p>
       }
-    </nav>
+
+      <nav aria-label="Sommaire du cours">
+        @for (chapter of filteredChapters(); track chapter.id; let i = $index) {
+          <details
+            class="nav-chapter"
+            [open]="
+              query() ||
+              filteredChapters().length === 1 ||
+              chapter.id === content.chapterId() ||
+              null
+            "
+          >
+            <summary>
+              <span class="nav-chapter-num">{{ i + 1 }}</span>
+              {{ chapter.title }}
+            </summary>
+            <ul>
+              @for (lesson of chapter.lessons; track lesson.slug) {
+                <li>
+                  <a [routerLink]="content.lessonUrl(chapter, lesson)" routerLinkActive="active">
+                    {{ lesson.title }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </details>
+        } @empty {
+          @if (query()) {
+            <p class="muted">Aucune leçon ne correspond à « {{ query() }} ».</p>
+          }
+        }
+      </nav>
+    } @else {
+      <nav aria-label="Liste des cours" class="course-list">
+        @for (course of filteredCourses(); track course.id) {
+          <a [routerLink]="content.courseUrl(course.id)" routerLinkActive="active">
+            <span class="course-icon">{{ course.icon }}</span>
+            {{ course.title }}
+          </a>
+        } @empty {
+          @if (query()) {
+            <p class="muted">Aucun cours ne correspond à « {{ query() }} ».</p>
+          }
+        }
+      </nav>
+    }
   </aside>
 
   @if (sidebarOpen()) {
