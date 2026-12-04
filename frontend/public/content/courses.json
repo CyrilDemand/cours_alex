@@ -1,7 +1,7 @@
 {
   "siteName": "cours.alex",
   "title": "Les bases de l'informatique",
-  "description": "Des cours courts et concrets pour bien démarrer en BUT informatique : comment marche une machine, programmer en Java, écrire du code propre, créer une API avec Spring Boot, travailler avec Git et interroger une base de données en SQL.",
+  "description": "Des cours courts et concrets pour bien démarrer en BUT informatique : comment marche une machine, programmer en Java, écrire du code propre, créer une API avec Spring Boot, travailler avec Git et interroger une base de données en SQL, utiliser Linux et comprendre les réseaux.",
   "courses": [
     {
       "id": "architecture-ordinateurs",
@@ -9,7 +9,12 @@
       "description": "Bits, octets, binaire, hexadécimal, ASCII, Unicode, et observer tout ça dans de vrais fichiers sous Linux.",
       "icon": "01",
       "level": "Débutant",
-      "tags": ["binaire", "hexa", "unicode", "linux"]
+      "tags": [
+        "binaire",
+        "hexa",
+        "unicode",
+        "linux"
+      ]
     },
     {
       "id": "java",
@@ -17,7 +22,10 @@
       "description": "Les bases du langage : types, variables, conditions, boucles, méthodes, classes et collections.",
       "icon": "J",
       "level": "Débutant",
-      "tags": ["java", "poo"]
+      "tags": [
+        "java",
+        "poo"
+      ]
     },
     {
       "id": "clean-code",
@@ -25,7 +33,10 @@
       "description": "Écrire du code que les autres (et toi dans 6 mois) comprennent : nommage, fonctions courtes, pas de duplication.",
       "icon": "✓",
       "level": "Débutant",
-      "tags": ["qualité", "bonnes pratiques"]
+      "tags": [
+        "qualité",
+        "bonnes pratiques"
+      ]
     },
     {
       "id": "spring-boot",
@@ -33,7 +44,12 @@
       "description": "Créer une API REST en Java : injection de dépendances, contrôleurs, services, et lancer le tout.",
       "icon": "{}",
       "level": "Intermédiaire",
-      "tags": ["java", "spring", "api", "web"]
+      "tags": [
+        "java",
+        "spring",
+        "api",
+        "web"
+      ]
     },
     {
       "id": "git",
@@ -41,7 +57,11 @@
       "description": "Versionner son code et travailler à plusieurs : commits, branches, GitHub, et les commandes du quotidien.",
       "icon": "⎇",
       "level": "Débutant",
-      "tags": ["git", "github", "outils"]
+      "tags": [
+        "git",
+        "github",
+        "outils"
+      ]
     },
     {
       "id": "bases-de-donnees",
@@ -49,7 +69,39 @@
       "description": "Modéliser des données (MCD, MLD, normalisation) puis les interroger en SQL : tables, jointures, agrégats, index, transactions et requêtes préparées.",
       "icon": "BDD",
       "level": "Débutant",
-      "tags": ["sql", "merise", "sqlite", "modélisation"]
+      "tags": [
+        "sql",
+        "merise",
+        "sqlite",
+        "modélisation"
+      ]
+    },
+    {
+      "id": "linux",
+      "title": "Linux et le système",
+      "description": "Le terminal, les fichiers, les droits, les processus, les filtres et les scripts bash, avec un vrai Linux dans ton navigateur pour tout essayer.",
+      "icon": ">_",
+      "level": "Débutant",
+      "tags": [
+        "linux",
+        "bash",
+        "système",
+        "labo"
+      ]
+    },
+    {
+      "id": "reseaux",
+      "title": "Réseaux",
+      "description": "Ethernet, adresses IP et masques, TCP/UDP et ports, routage, DNS, DHCP et pare-feu, testés sur un petit réseau de 4 machines dans le navigateur.",
+      "icon": "IP",
+      "level": "Débutant",
+      "tags": [
+        "réseau",
+        "ip",
+        "tcp",
+        "routage",
+        "labo"
+      ]
     }
   ]
 }

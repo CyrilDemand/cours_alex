@@ -42,7 +42,7 @@ vm.add_listener('serial1-output-byte', (b) => (canal += String.fromCharCode(b)))
 const texte = () => dec.decode(new Uint8Array(sortie));
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const propre = (s) => s.replace(/\r/g, '').replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '').replace(/ +\n/g, '\n');
-const invite = /([$#] |password: )$/;
+const invite = /([$#] |password: |Password: |\(y\/n\) )$/;
 
 const t0 = Date.now();
 while (!invite.test(texte())) {

@@ -1,0 +1,130 @@
+{
+  "chapters": [
+    {
+      "id": "01-bases",
+      "title": "Les bases : couches, Ethernet et adresses IP",
+      "description": "Le modèle en couches, le réseau local (MAC, switch, ARP) et l'adressage IPv4 et IPv6.",
+      "lessons": [
+        {
+          "slug": "01-introduction",
+          "title": "À quoi sert un réseau ? Le modèle en couches",
+          "summary": "Hôte, switch, routeur, LAN : le vocabulaire de base, les modèles OSI et TCP/IP, l'encapsulation, et le réseau du labo.",
+          "minutes": 25,
+          "tags": ["osi", "tcp/ip", "encapsulation", "ping", "labo"]
+        },
+        {
+          "slug": "02-ethernet-mac",
+          "title": "Ethernet, adresses MAC et ARP",
+          "summary": "L'adresse MAC, la trame Ethernet, comment un switch apprend où sont les machines, et ARP pour passer de l'IP à la MAC.",
+          "minutes": 30,
+          "tags": ["ethernet", "mac", "switch", "arp", "vlan"]
+        },
+        {
+          "slug": "03-adressage-ipv4",
+          "title": "Adresses IPv4 et masques",
+          "summary": "Partie réseau et partie hôte, masque et notation CIDR, adresse réseau, broadcast et nombre d'hôtes calculés en binaire.",
+          "minutes": 40,
+          "tags": ["ipv4", "masque", "cidr", "broadcast", "adresse privée"]
+        },
+        {
+          "slug": "04-sous-reseaux",
+          "title": "Sous-réseaux et plan d'adressage",
+          "summary": "Découper un réseau en sous-réseaux égaux, puis de tailles différentes (VLSM), et écrire un plan d'adressage.",
+          "minutes": 40,
+          "tags": ["sous-réseau", "vlsm", "plan d'adressage", "masque"]
+        },
+        {
+          "slug": "05-ipv6",
+          "title": "IPv6",
+          "summary": "Pourquoi IPv6, la notation et ses abréviations, le préfixe /64, les adresses lien-local et ULA, l'EUI-64.",
+          "minutes": 30,
+          "tags": ["ipv6", "lien-local", "ula", "eui-64"]
+        }
+      ]
+    },
+    {
+      "id": "02-transport",
+      "title": "Transport : TCP, UDP et ports",
+      "description": "Faire arriver les données au bon programme, avec ou sans garantie.",
+      "lessons": [
+        {
+          "slug": "01-tcp-udp",
+          "title": "TCP et UDP",
+          "summary": "La poignée de main TCP, ce que TCP garantit, la légèreté d'UDP, et quand choisir l'un ou l'autre.",
+          "minutes": 30,
+          "tags": ["tcp", "udp", "poignée de main", "syn", "ack"]
+        },
+        {
+          "slug": "02-ports-sockets",
+          "title": "Ports et sockets",
+          "summary": "Les ports connus, /etc/services, les sockets, lister les ports avec ss et ouvrir un port avec nc.",
+          "minutes": 30,
+          "tags": ["port", "socket", "ss", "nc", "netcat"]
+        }
+      ]
+    },
+    {
+      "id": "03-routage",
+      "title": "Routage et NAT",
+      "description": "Faire passer les paquets d'un réseau à l'autre, et sortir sur Internet avec une adresse privée.",
+      "lessons": [
+        {
+          "slug": "01-table-routage",
+          "title": "La table de routage et la passerelle",
+          "summary": "Lire ip route, la route par défaut, la règle du plus long préfixe, ip_forward, le TTL et traceroute.",
+          "minutes": 35,
+          "tags": ["routage", "passerelle", "ip route", "traceroute", "ttl"]
+        },
+        {
+          "slug": "02-routage-statique-dynamique",
+          "title": "Routage statique et dynamique",
+          "summary": "Ajouter une route statique, penser à la route de retour, et le principe de RIP, OSPF et BGP.",
+          "minutes": 30,
+          "tags": ["route statique", "rip", "ospf", "bgp", "cisco"]
+        },
+        {
+          "slug": "03-nat",
+          "title": "Le NAT",
+          "summary": "Cacher un réseau privé derrière une adresse publique (MASQUERADE), et publier un serveur interne (DNAT).",
+          "minutes": 30,
+          "tags": ["nat", "pat", "masquerade", "dnat", "iptables"]
+        }
+      ]
+    },
+    {
+      "id": "04-services-securite",
+      "title": "Services réseau et pare-feu",
+      "description": "Les services qui font marcher un réseau (DNS, DHCP, HTTP) et le filtrage avec iptables.",
+      "lessons": [
+        {
+          "slug": "01-dns",
+          "title": "Le DNS",
+          "summary": "La hiérarchie des noms, la résolution, les enregistrements A, AAAA, MX…, /etc/hosts, /etc/resolv.conf et nslookup.",
+          "minutes": 35,
+          "tags": ["dns", "nslookup", "resolv.conf", "hosts", "nxdomain"]
+        },
+        {
+          "slug": "02-dhcp",
+          "title": "Le DHCP",
+          "summary": "Les quatre messages DORA, le bail, le relais DHCP, et un vrai serveur DHCP lancé dans le labo.",
+          "minutes": 30,
+          "tags": ["dhcp", "dora", "bail", "udhcpd"]
+        },
+        {
+          "slug": "03-http",
+          "title": "HTTP en bref",
+          "summary": "Requête, réponse, méthodes et codes de statut, tapés à la main avec nc, et ce qu'ajoute HTTPS.",
+          "minutes": 25,
+          "tags": ["http", "https", "wget", "code de statut", "web"]
+        },
+        {
+          "slug": "04-pare-feu",
+          "title": "Le pare-feu avec iptables",
+          "summary": "Chaînes INPUT, OUTPUT, FORWARD, politique, ordre des règles, DROP ou REJECT, état ESTABLISHED, et les ACL Cisco.",
+          "minutes": 40,
+          "tags": ["pare-feu", "iptables", "firewall", "acl", "sécurité"]
+        }
+      ]
+    }
+  ]
+}
