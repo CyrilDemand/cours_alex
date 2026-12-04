@@ -24,7 +24,7 @@ const FICHIERS = [
   ['bios', '/vm/seabios.bin'],
   ['vgaBios', '/vm/vgabios.bin'],
   ['bzimage', '/vm/bzImage'],
-  ['initrd', '/vm/initramfs.cpio.gz'],
+  ['initrd', '/vm/initramfs.cpio.xz'],
 ] as const;
 
 /** Délai maximal de démarrage (le boot prend ~5 à 10 s sur un PC récent). */
@@ -276,6 +276,8 @@ export class LaboVm {
       disable_keyboard: true,
       disable_mouse: true,
       uart1: true,
+      // Disque vide de 32 Mo (/dev/sda) pour les TP de partitionnement
+      hda: { buffer: new ArrayBuffer(32 * 1024 * 1024) },
     });
     this.vm = vm;
     this.ligneAgent = '';

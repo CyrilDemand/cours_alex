@@ -21,8 +21,13 @@ for n in iptables iptables-save iptables-restore; do ln -sf xtables-legacy-multi
 install -m 755 "$W"/dropbear-2022.83/dropbearmulti "$R"/usr/sbin/dropbearmulti
 for n in dropbear dropbearkey; do ln -sf dropbearmulti "$R"/usr/sbin/$n; done
 for n in dbclient ssh scp; do ln -sf ../sbin/dropbearmulti "$R"/usr/bin/$n; done
+install -m 755 "$W"/ossl/bin/openssl "$R"/usr/bin/openssl
+install -m 755 "$W"/nginx-1.24.0/objs/nginx "$R"/usr/sbin/nginx
+install -m 755 "$W"/tcpdump-4.99.4/tcpdump "$R"/usr/sbin/tcpdump
+mkdir -p "$R"/etc/nginx "$R"/var/log/nginx "$R"/etc/ssl/certs "$R"/etc/ssl/private
+cp "$W"/nginx-1.24.0/conf/mime.types "$R"/etc/nginx/
 gcc -m32 -static -Os -o "$R"/usr/bin/sudo "$ICI"/src/sudo.c
-strip "$R"/bin/bash "$R"/sbin/ip "$R"/sbin/ss "$R"/sbin/xtables-legacy-multi "$R"/usr/sbin/dropbearmulti "$R"/usr/bin/sudo || true
+strip "$R"/usr/bin/openssl "$R"/usr/sbin/nginx "$R"/usr/sbin/tcpdump "$R"/bin/bash "$R"/sbin/ip "$R"/sbin/ss "$R"/sbin/xtables-legacy-multi "$R"/usr/sbin/dropbearmulti "$R"/usr/bin/sudo || true
 
 # Clés d'hôte SSH (les mêmes à chaque build, pour éviter l'alerte « host key changed »)
 if [ ! -f "$ICI"/rootfs/etc/dropbear/dropbear_ed25519_host_key ]; then
@@ -47,7 +52,8 @@ chmod 600 "$R"/etc/dropbear/*
 chmod 4755 "$R"/usr/bin/sudo "$R"/bin/busybox
 
 mkdir -p "$OUT"
-(cd "$R" && find . | cpio -o -H newc --quiet | gzip -9) > "$OUT"/initramfs.cpio.gz
+(cd "$R" && find . | cpio -o -H newc --quiet | xz -9 --check=crc32) > "$OUT"/initramfs.cpio.xz
+rm -f "$OUT"/initramfs.cpio.gz
 cp "$W"/linux-source-6.8.0/arch/x86/boot/bzImage "$OUT"/bzImage
 rm -rf "$R"
 ls -la "$OUT"

@@ -25,13 +25,14 @@ const vm = new V86({
   bios: lire('public/vm/seabios.bin'),
   vga_bios: lire('public/vm/vgabios.bin'),
   bzimage: lire('public/vm/bzImage'),
-  initrd: lire('public/vm/initramfs.cpio.gz'),
+  initrd: lire('public/vm/initramfs.cpio.xz'),
   cmdline: `console=ttyS0 quiet labo.cols=100 labo.rows=40 labo.date=${Math.floor(Date.now() / 1000)}`,
   memory_size: 128 * 1024 * 1024,
   autostart: true,
   disable_keyboard: true,
   disable_mouse: true,
   uart1: true,
+  hda: { buffer: new ArrayBuffer(32 * 1024 * 1024) }, // disque vide de 32 Mo (/dev/sda)
 });
 
 const dec = new TextDecoder();

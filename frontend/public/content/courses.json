@@ -102,6 +102,47 @@
         "routage",
         "labo"
       ]
+    },
+    {
+      "id": "conteneurs",
+      "title": "Virtualisation et Docker",
+      "description": "Machines virtuelles et conteneurs : ce que fait vraiment Docker (namespaces, couches), les images, les Dockerfile et docker compose.",
+      "icon": "🐳",
+      "level": "Intermédiaire",
+      "tags": [
+        "docker",
+        "conteneur",
+        "virtualisation",
+        "compose"
+      ]
+    },
+    {
+      "id": "securite",
+      "title": "Sécurité et cryptographie",
+      "description": "Hachage, chiffrement symétrique et asymétrique, certificats et TLS, SSH, GnuPG, puis les attaques courantes et comment protéger un serveur.",
+      "icon": "🔒",
+      "level": "Intermédiaire",
+      "tags": [
+        "crypto",
+        "tls",
+        "ssh",
+        "sécurité",
+        "labo"
+      ]
+    },
+    {
+      "id": "services-web",
+      "title": "Serveurs web et reverse proxy",
+      "description": "Installer et configurer nginx : sites, HTTPS, reverse proxy devant une application, répartition de charge.",
+      "icon": "www",
+      "level": "Intermédiaire",
+      "tags": [
+        "nginx",
+        "http",
+        "reverse proxy",
+        "tls",
+        "labo"
+      ]
     }
   ]
 }
