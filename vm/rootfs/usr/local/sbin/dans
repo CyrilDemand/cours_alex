@@ -1,0 +1,8 @@
+#!/bin/sh
+# dans MACHINE commande… : exécute une commande (en root) sur une machine du labo.
+# Utilisé par les vérifications des TP, ex. : dans serveur ss -tln
+m=$1; shift
+f=/run/machines/$m.pid
+if [ "$m" = labo ]; then exec "$@"; fi
+[ -f "$f" ] || { echo "dans : machine « $m » inconnue" >&2; exit 2; }
+exec nsenter -t "$(cat "$f")" -n -u -p -m -- "$@"
