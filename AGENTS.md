@@ -33,6 +33,7 @@ Niveau : débutant. Expliquer chaque terme la première fois, partir d'exemples 
 │   ├── src/main/java/fr/cours/archi/
 │   └── Dockerfile
 ├── docs/CONTENT_GUIDE.md          syntaxe Markdown du cours (encadrés, accordéons…)
+├── .claude/agents/                équipe d'agents Claude Code (orchestrateur, dev-front, dev-back…)
 └── docker-compose.yml             backend + frontend (nginx) → port ${HTTP_PORT:-8080}
 ```
 
@@ -100,6 +101,19 @@ Règles de contenu :
 - Composants interactifs intégrables dans le Markdown (mini-convertisseur dans une leçon, visualiseur d'octets).
 - Cours à étoffer : Java (héritage, interfaces, exceptions, tests JUnit), Clean Code (SOLID, tests),
   Spring Boot (Spring Data JPA, tests, sécurité), Git (rebase, pull requests). Idées de cours : SQL, Linux, algorithmique, HTML/CSS.
+
+## Répartition des rôles
+
+Le travail est découpé en cinq rôles, définis pour Claude Code dans `.claude/agents/`
+(détails et workflow dans [CLAUDE.md](CLAUDE.md)). Les autres outils peuvent suivre le même découpage :
+
+| Rôle | Périmètre |
+|---|---|
+| Orchestrateur | découpe, délègue, vérifie ; ne code pas |
+| Dev front | `frontend/src/`, config Angular, `nginx.conf` |
+| Dev back | `backend/`, `docker-compose.yml` |
+| Documentaliste | `frontend/public/content/`, `docs/`, `README.md` |
+| Testeur | tests et vérifications ; signale sans corriger |
 
 ## Avant de terminer une tâche
 
