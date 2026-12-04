@@ -297,6 +297,48 @@ Remplacer `'` par `''` dans la saisie bloque l'exemple de ce cours, mais il exis
 - **Messages d'erreur** : n'affiche pas l'erreur SQL brute à l'utilisateur, elle donne des indices à l'attaquant.
 :::
 
+## QCM
+
+:::quiz Teste-toi
+? Le programme construit `"… WHERE ville = '" + ville + "'"` et l'utilisateur tape `Lyon' OR '1'='1`. Résultat ?
+- [ ] Les clients de Lyon seulement
+- [ ] Aucun client
+- [x] Tous les clients
+> L'apostrophe ferme le texte, et `OR '1'='1'` rend la condition toujours vraie : c'est une injection SQL.
+
+? Dans une requête préparée, que peut remplacer un `?` ? (plusieurs réponses)
+- [x] Une valeur dans un `WHERE`
+- [x] Une valeur dans un `INSERT … VALUES`
+- [ ] Un nom de table
+- [ ] Un nom de colonne dans un `ORDER BY`
+> Un paramètre est toujours une **valeur**. `ORDER BY ?` est accepté mais trie par une constante, donc ne trie pas. Pour un nom de colonne ou de table, utilise une liste blanche.
+
+? Dans l'attaque `admin' --`, à quoi sert `--` ?
+- [ ] À soustraire deux valeurs
+- [x] À commencer un commentaire, qui neutralise la suite de la requête (la vérification du mot de passe)
+- [ ] À séparer deux instructions
+> Tout ce qui suit `--` sur la ligne est ignoré par le SGBD.
+
+? Avec un `PreparedStatement`, comment chercher les produits dont le nom contient `recherche` ?
+- [ ] `"… WHERE nom LIKE '%?%'"` puis `setString(1, recherche)`
+- [x] `"… WHERE nom LIKE ?"` puis `setString(1, "%" + recherche + "%")`
+- [ ] `"… WHERE nom LIKE '%" + recherche + "%'"`
+> Les `%` font partie de la valeur. Un `?` entre apostrophes n'est qu'un caractère dans un texte, pas un paramètre. La troisième version est vulnérable.
+
+? `ps.setString(1, ville)` : à quoi correspond le `1` ?
+- [ ] À la première colonne du résultat
+- [x] Au premier `?` de la requête (on compte à partir de 1)
+- [ ] Au nombre de valeurs à transmettre
+> Les paramètres JDBC sont numérotés à partir de 1, dans l'ordre des `?`.
+
+? Quelles mesures complètent les requêtes préparées ? (plusieurs réponses)
+- [x] Donner au compte de l'application le moins de droits possible
+- [x] Stocker les mots de passe hachés (bcrypt, Argon2), jamais en clair
+- [ ] Afficher l'erreur SQL complète à l'utilisateur pour l'aider
+- [ ] Remplacer soi-même les apostrophes au lieu d'utiliser des paramètres
+> Une erreur SQL brute donne des indices à l'attaquant, et l'échappement fait main oublie des cas. Les requêtes préparées restent la protection principale.
+:::
+
 ## Exercices
 
 :::exercise

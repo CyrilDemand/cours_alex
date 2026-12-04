@@ -146,6 +146,41 @@ Chaque information est écrite une seule fois. Pour réafficher le grand tableau
 Dans de très grosses bases, on recopie parfois volontairement une information pour éviter des jointures coûteuses (par exemple le `montant` total stocké dans `commande` dans la base du niveau 3 de l'[entraînement](/outils/entrainement-sql)). C'est la **dénormalisation**. Elle se fait **en connaissance de cause**, après avoir normalisé, et il faut alors garantir que les copies restent à jour.
 :::
 
+## QCM
+
+:::quiz Teste-toi
+? Une table contient une colonne `sports` avec la valeur « tennis, natation ». Quelle forme normale est violée ?
+- [x] La 1FN
+- [ ] La 2FN
+- [ ] La 3FN
+> La 1FN exige une seule valeur par case. Une liste dans une cellule la viole.
+
+? Table (<u>num_cde, produit</u>, qte, date). Pourquoi n'est-elle pas en 2FN ?
+- [ ] Parce que `qte` dépend de toute la clé
+- [x] Parce que `date` ne dépend que de `num_cde`, une partie de la clé
+- [ ] Parce que la clé a deux colonnes, ce qui est interdit
+> La 2FN demande que chaque colonne hors clé dépende de **toute** la clé. Une clé composée est autorisée.
+
+? Table commande (<u>id</u>, date, client_id, email_client). Quelle forme normale est violée ?
+- [ ] La 1FN
+- [ ] La 2FN
+- [x] La 3FN
+> `email_client` dépend de `client_id`, une colonne hors clé : dépendance transitive (`id → client_id → email_client`). On sort l'e-mail dans la table `client`.
+
+? Quelles anomalies la redondance provoque-t-elle ? (plusieurs réponses)
+- [x] Une anomalie de modification (corriger la même info sur plusieurs lignes)
+- [x] Une anomalie d'insertion (impossible d'ajouter un client sans commande)
+- [x] Une anomalie de suppression (perdre un produit en supprimant une commande)
+- [ ] Une anomalie de compilation
+> Les trois anomalies classiques sont modification, insertion et suppression. « Compilation » n'a rien à voir avec les données.
+
+? `ligne_commande` stocke `prix_unitaire` alors que `produit` a déjà `prix`. Est-ce une redondance à supprimer ?
+- [ ] Oui, c'est une violation de la 2FN
+- [x] Non, c'est le prix **payé** dans cette commande, qui dépend de toute la clé
+- [ ] Oui, c'est une violation de la 3FN
+> `prix` est le prix actuel, qui peut changer ; `prix_unitaire` garde le prix du jour de la commande. Ce sont deux informations différentes.
+:::
+
 ## Exercices
 
 :::exercise

@@ -206,6 +206,41 @@ WHERE commande.client_id = client.id AND client.ville = 'Paris';
 
 Elle donne le même résultat qu'un `JOIN … ON`. Mais si tu oublies la condition, tu obtiens **toutes les combinaisons** : chaque produit avec chaque catégorie, soit 12 × 4 = 48 lignes (`SELECT COUNT(*) FROM produit, categorie;` renvoie bien `48`). C'est le **produit cartésien**. Préfère `JOIN … ON` : la condition de jointure est collée à la table, difficile à oublier.
 
+## QCM
+
+:::quiz Teste-toi
+? `SELECT … FROM client c JOIN commande co ON co.client_id = c.id` : Jules Leroy (aucune commande) apparaît-il ?
+- [ ] Oui, avec une commande `NULL`
+- [x] Non
+> Un `JOIN` (interne) ne garde que les lignes qui ont une correspondance des deux côtés. Pour le garder, il faut un `LEFT JOIN`.
+
+? Combien de lignes renvoie `client c LEFT JOIN commande co ON co.client_id = c.id` (8 clients, 12 commandes, 1 client sans commande) ?
+- [ ] 8
+- [ ] 12
+- [x] 13
+- [ ] 96
+> Une ligne par commande (12), plus une ligne pour Jules Leroy avec des colonnes de commande à `NULL`.
+
+? Quelle requête trouve les clients qui n'ont **jamais** commandé ?
+- [ ] `… FROM client c JOIN commande co ON co.client_id = c.id WHERE co.id IS NULL`
+- [x] `… FROM client c LEFT JOIN commande co ON co.client_id = c.id WHERE co.id IS NULL`
+- [ ] `… FROM client c LEFT JOIN commande co ON co.client_id = c.id WHERE co.id IS NOT NULL`
+> Seul le `LEFT JOIN` crée des lignes avec la partie droite à `NULL`. Avec un `JOIN`, `co.id` n'est jamais `NULL` : 0 ligne.
+
+? Quelles requêtes donnent chaque commande avec le nom de son client ? (plusieurs réponses)
+- [x] `FROM commande co JOIN client cl ON cl.id = co.client_id`
+- [x] `FROM commande co, client cl WHERE cl.id = co.client_id`
+- [ ] `FROM commande co, client cl`
+- [x] `FROM commande co LEFT JOIN client cl ON cl.id = co.client_id`
+> Sans condition, la virgule produit toutes les combinaisons (produit cartésien : 12 × 8 = 96 lignes). Le `LEFT JOIN` donne ici le même résultat qu'un `JOIN`, car chaque commande a un client.
+
+? `SELECT id, nom FROM produit JOIN categorie ON categorie.id = produit.categorie_id;` provoque :
+- [ ] Le nom du produit, car `produit` est écrit en premier
+- [x] L'erreur `ambiguous column name: id`
+- [ ] Les deux colonnes `nom`, l'une après l'autre
+> Les deux tables ont `id` et `nom`. Préfixe les colonnes (`p.nom`, `c.nom`) et renomme-les avec `AS`.
+:::
+
 ## Exercices
 
 :::exercise

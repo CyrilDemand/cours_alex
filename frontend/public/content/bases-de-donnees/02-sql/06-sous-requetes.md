@@ -225,6 +225,46 @@ Se lit de haut en bas : « soit `totaux` la table des totaux par commande ; gard
 | `FROM (SELECT …) AS t` | une table | panier moyen |
 | `WITH t AS (SELECT …)` | une table nommée | commandes au-dessus de la moyenne |
 
+## QCM
+
+:::quiz Teste-toi
+? Combien de lignes renvoie `SELECT nom FROM client WHERE ville NOT IN ('Lyon', NULL);` ?
+- [ ] 5
+- [ ] 6
+- [x] 0
+> Pour chaque ville, « différent de `NULL` » est inconnu, donc toute la condition `NOT IN` est inconnue. Une liste qui contient `NULL` rend `NOT IN` inutilisable.
+
+? `WHERE id = (SELECT client_id FROM commande)` : la sous-requête renvoie 12 lignes. Que fait SQLite ?
+- [ ] Il compare `id` aux 12 valeurs, comme `IN`
+- [x] Il prend silencieusement la **première** valeur
+- [ ] Il renvoie une erreur
+> SQLite prend la première ligne (PostgreSQL et MySQL renvoient une erreur). Si plusieurs lignes sont possibles, utilise `IN`.
+
+? Quand `EXISTS (sous-requête)` est-il vrai ?
+- [ ] Quand la sous-requête renvoie une valeur non `NULL`
+- [x] Quand la sous-requête renvoie au moins une ligne
+- [ ] Quand la sous-requête renvoie exactement une ligne
+> Le contenu des lignes ne compte pas, d'où l'habitude d'écrire `SELECT 1`.
+
+? Quelles requêtes trouvent les clients **sans** commande ? (plusieurs réponses)
+- [x] `WHERE id NOT IN (SELECT client_id FROM commande)`
+- [x] `WHERE NOT EXISTS (SELECT 1 FROM commande co WHERE co.client_id = c.id)`
+- [x] `LEFT JOIN commande co ON co.client_id = c.id WHERE co.id IS NULL`
+- [ ] `JOIN commande co ON co.client_id = c.id WHERE co.id IS NULL`
+> Les trois premières renvoient Jules Leroy (ici `client_id` n'est jamais `NULL`, donc `NOT IN` est sûr). Le `JOIN` interne ne renvoie rien.
+
+? Qu'est-ce qu'une sous-requête **corrélée** ?
+- [ ] Une sous-requête placée dans le `FROM`
+- [x] Une sous-requête qui utilise une colonne de la requête principale, et qui est donc réévaluée pour chaque ligne
+- [ ] Une sous-requête nommée avec `WITH`
+> Exemple : `WHERE p.prix = (SELECT MAX(p2.prix) FROM produit p2 WHERE p2.categorie_id = p.categorie_id)`.
+
+? Pour calculer la moyenne des totaux de commande, `SELECT AVG(SUM(quantite * prix_unitaire)) …` :
+- [ ] Fonctionne avec un `GROUP BY commande_id`
+- [x] Échoue : deux agrégats ne s'imbriquent pas ; il faut une sous-requête dans le `FROM` (ou un `WITH`)
+> SQLite répond `misuse of aggregate function SUM()`. On calcule d'abord les totaux dans une sous-requête, puis leur moyenne.
+:::
+
 ## Exercices
 
 :::exercise

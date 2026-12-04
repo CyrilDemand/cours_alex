@@ -170,6 +170,41 @@ Tu reconnais les règles : `client_id` (règle 2), la clé primaire composée de
 | Association **x,n — x,n** | Table de liaison : PK = les deux clés étrangères, + propriétés de l'association |
 | Association **1,1 — 0,1** | Clé étrangère `UNIQUE` dans la table côté 1,1 |
 
+## QCM
+
+:::quiz Teste-toi
+? Association « COMMANDE 1,1 — PASSER — 0,n CLIENT ». Que devient-elle dans le MLD ?
+- [x] Une clé étrangère `client_id` dans la table `commande`
+- [ ] Une clé étrangère `commande_id` dans la table `client`
+- [ ] Une table de liaison `passer`
+> La clé étrangère va du côté où le maximum vaut 1 : une commande pointe vers **son** client. Un client a plusieurs commandes, une seule colonne ne suffirait pas.
+
+? Une association avec un maximum **n des deux côtés** devient :
+- [ ] Une clé étrangère dans la plus grosse des deux tables
+- [x] Une table de liaison dont la clé primaire est formée des deux clés étrangères
+- [ ] Deux clés étrangères, une dans chaque table
+> Ni l'une ni l'autre table ne peut stocker « plusieurs » valeurs dans une colonne : on crée une table à part, comme `ligne_commande`.
+
+? Dans la notation commande (<u>id</u>, date_commande, statut, #client_id), que signifie le `#` ?
+- [ ] La colonne est la clé primaire
+- [x] La colonne est une clé étrangère
+- [ ] La colonne est un nombre
+> La clé primaire est soulignée ; le `#` marque une clé étrangère.
+
+? Quelles colonnes de `ligne_commande` sont des clés étrangères ? (plusieurs réponses)
+- [x] `commande_id`
+- [x] `produit_id`
+- [ ] `quantite`
+- [ ] `prix_unitaire`
+> Les deux clés étrangères forment ensemble la clé primaire. `quantite` et `prix_unitaire` sont les propriétés de l'association CONTENIR.
+
+? Un employé a **0,1** manager. Comment se traduit le minimum 0 ?
+- [ ] On ne crée pas de clé étrangère
+- [x] La clé étrangère `manager_id` peut valoir `NULL`
+- [ ] On crée une table de liaison
+> 0,1 = lien facultatif : clé étrangère sans `NOT NULL`. Le PDG a un `manager_id` à `NULL`.
+:::
+
 ## Exercices
 
 :::exercise

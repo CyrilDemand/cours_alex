@@ -303,6 +303,45 @@ LIMIT n;
 
 On ajoutera `JOIN` (après `FROM`) dans la [leçon suivante](/cours/bases-de-donnees/02-sql/04-jointures), puis `GROUP BY` et `HAVING` (entre `WHERE` et `ORDER BY`) dans la leçon sur les [agrégats](/cours/bases-de-donnees/02-sql/05-agregats).
 
+## QCM
+
+:::quiz Teste-toi
+? Combien de lignes renvoie `SELECT * FROM client WHERE ville = NULL;` sur la boutique ?
+- [ ] 1 (Manon Durand)
+- [x] 0
+- [ ] 8
+> Une comparaison avec `NULL` donne « inconnu », jamais « vrai ». Il faut écrire `ville IS NULL`.
+
+? Combien de clients renvoie `WHERE ville <> 'Lyon'` (8 clients, 2 à Lyon, 1 sans ville) ?
+- [ ] 6
+- [x] 5
+- [ ] 8
+> Manon Durand disparaît : `NULL <> 'Lyon'` est inconnu. Pour l'inclure : `OR ville IS NULL`.
+
+? Comment SQL lit-il `WHERE categorie_id = 1 OR categorie_id = 3 AND prix < 30` ?
+- [ ] `(categorie_id = 1 OR categorie_id = 3) AND prix < 30`
+- [x] `categorie_id = 1 OR (categorie_id = 3 AND prix < 30)`
+> `AND` est évalué avant `OR`, comme `&&` avant `||` en Java. Sur la boutique, la requête renvoie 6 lignes au lieu de 3. Mets des parenthèses.
+
+? Quelles conditions sont équivalentes à `prix BETWEEN 30 AND 60` ? (plusieurs réponses)
+- [x] `prix >= 30 AND prix <= 60`
+- [ ] `prix >= 30 OR prix <= 60`
+- [x] `NOT (prix < 30 OR prix > 60)`
+> `BETWEEN` inclut les deux bornes. Avec `OR`, presque tout passe : un prix de 500 vérifie `prix >= 30`.
+
+? Sans `ORDER BY`, dans quel ordre arrivent les lignes ?
+- [ ] Toujours par clé primaire croissante
+- [ ] Toujours dans l'ordre d'insertion
+- [x] Dans un ordre non garanti, choisi par la base
+> Souvent l'ordre semble logique, mais rien ne le garantit : il peut changer avec un index ou une autre version du SGBD.
+
+? Quels noms correspondent au motif `LIKE 'C_é%'` ?
+- [ ] « Clavier mécanique »
+- [x] « Clé USB 64 Go »
+- [ ] « Casque audio »
+> `_` remplace exactement un caractère, `%` une suite quelconque : il faut « C », un caractère, puis « é ». Seul « Clé… » convient.
+:::
+
 ## Exercices
 
 :::exercise

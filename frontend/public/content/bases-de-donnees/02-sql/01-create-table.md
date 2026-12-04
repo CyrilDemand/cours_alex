@@ -236,6 +236,41 @@ Après le `ALTER TABLE … ADD COLUMN`, la colonne existe sur toutes les lignes,
 Dans l'[atelier BDD](/outils/atelier-bdd), tu peux créer tes tables en tapant le SQL **ou** avec un formulaire (nom, type, clé primaire, NOT NULL, UNIQUE, clé étrangère). Le formulaire affiche le `CREATE TABLE` qu'il génère : c'est un bon moyen d'apprendre la syntaxe. Le MCD et le MLD se mettent à jour à chaque table.
 :::
 
+## QCM
+
+:::quiz Teste-toi
+? Dans SQLite, que se passe-t-il si on n'a **pas** lancé `PRAGMA foreign_keys = ON;` et qu'on insère une commande pour le client 42, qui n'existe pas ?
+- [ ] Erreur `FOREIGN KEY constraint failed`
+- [x] L'insertion est acceptée
+- [ ] SQLite crée automatiquement le client 42
+> Par défaut, SQLite n'applique pas les clés étrangères : la ligne est insérée. Il faut activer le pragma à chaque connexion (les outils du site le font).
+
+? Dans une table SQLite **non STRICT**, on insère `'beaucoup'` dans une colonne `INTEGER`. Résultat ?
+- [ ] Erreur de type
+- [x] Accepté : la valeur est stockée comme texte
+- [ ] La valeur est convertie en 0
+> SQLite est tolérant sur les types. `STRICT`, PostgreSQL ou MySQL en mode strict refuseraient.
+
+? Avec la table `produit` de la boutique (clés étrangères activées), quelles insertions sont **refusées** ? (plusieurs réponses)
+- [x] `INSERT INTO produit (nom, prix, categorie_id) VALUES ('Stylo', -2, 1);`
+- [x] `INSERT INTO produit (nom, categorie_id) VALUES ('Stylo', 1);`
+- [ ] `INSERT INTO produit (nom, prix, categorie_id) VALUES ('Stylo', 1.5, 1);`
+- [x] `INSERT INTO produit (nom, prix, categorie_id) VALUES ('Stylo', 1, 99);`
+> Prix négatif : `CHECK`. Prix absent : `NOT NULL`. Catégorie 99 : clé étrangère. La troisième passe : le stock prend sa valeur par défaut, 0.
+
+? Pourquoi préférer `DECIMAL` à `REAL` pour des montants en euros (PostgreSQL, MySQL) ?
+- [ ] `DECIMAL` prend moins de place
+- [x] `DECIMAL` stocke les décimales exactement, un flottant non
+- [ ] `REAL` n'accepte pas les nombres négatifs
+> Un flottant binaire ne représente pas exactement 0,1 ou 79,90. Attention : SQLite, lui, stocke quand même un `DECIMAL` comme un flottant.
+
+? Dans quel ordre créer `categorie` et `produit` ?
+- [x] `categorie` d'abord, car `produit` y fait référence
+- [ ] `produit` d'abord, car c'est la plus grosse table
+- [ ] Peu importe
+> Une table référencée doit exister avant la table qui la référence. Pour supprimer, c'est l'ordre inverse.
+:::
+
 ## Exercices
 
 :::exercise

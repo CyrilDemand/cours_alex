@@ -213,6 +213,47 @@ Instantané, et la réponse est `858` (sur l'échantillon de la base d'entraîne
 Souvent, pas besoin de créer d'index : il suffit de **réécrire** la requête pour partir d'une colonne déjà indexée. Par exemple, pour retrouver les commandes d'un client, filtre sur son e-mail (indexé, car `UNIQUE`) plutôt que sur son nom (pas d'index). C'est l'esprit des exercices du niveau 3.
 :::
 
+## QCM
+
+:::quiz Teste-toi
+? Dans un plan d'exécution SQLite, que signifie `SCAN client` ?
+- [x] La base lit toute la table `client`, ligne par ligne
+- [ ] La base utilise un index pour trouver les clients
+- [ ] La base vérifie les contraintes de `client`
+> `SCAN` = lecture complète, coûteuse sur une grosse table. `SEARCH … USING INDEX` = saut direct aux bonnes lignes.
+
+? Dans SQLite, quelles colonnes sont indexées **automatiquement** ? (plusieurs réponses)
+- [x] La clé primaire
+- [x] Une colonne `UNIQUE`
+- [ ] Une clé étrangère
+- [ ] Une colonne avec un `CHECK`
+> SQLite (comme PostgreSQL) n'indexe pas les clés étrangères : c'est à toi de le faire. MySQL (InnoDB), lui, les indexe.
+
+? `ligne_commande` a un index sur (`commande_id`, `produit_id`). Quel plan pour `WHERE produit_id = 2` ?
+- [ ] `SEARCH` avec cet index
+- [x] `SCAN ligne_commande`
+> Un index composé est trié d'abord par sa **première** colonne. Chercher par la seconde seule, c'est chercher un prénom dans un annuaire trié par nom.
+
+? Avec un index sur `client (ville)`, quelles conditions provoquent quand même un `SCAN` ? (plusieurs réponses)
+- [ ] `ville = 'Lyon'`
+- [x] `ville LIKE '%on'`
+- [x] `lower(ville) = 'lyon'`
+> Un index trié ne sert pas pour une recherche par la fin du mot, ni sur une expression calculée à partir de la colonne.
+
+? Quels sont les coûts d'un index ? (plusieurs réponses)
+- [x] Les `INSERT`, `UPDATE` et `DELETE` sont plus lents
+- [x] Il occupe de la place sur le disque
+- [ ] Les recherches par clé primaire deviennent plus lentes
+- [x] Sa création sur une très grosse table peut prendre plusieurs minutes
+> Chaque écriture doit aussi mettre à jour les index. C'est pour ça qu'on n'indexe pas toutes les colonnes.
+
+? Environ combien d'étapes faut-il pour trouver une valeur par recherche dichotomique parmi 2,5 millions de valeurs triées ?
+- [ ] 2 500 000
+- [ ] 1 250 000
+- [x] 22
+> Chaque étape divise par deux : log₂(2 500 000) ≈ 21,3, donc 22 étapes au plus.
+:::
+
 ## Exercices
 
 :::exercise

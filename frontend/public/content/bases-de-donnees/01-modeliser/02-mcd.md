@@ -172,6 +172,42 @@ Il évite les doublons (« mail » et « courriel » pour la même chose) et les
 - **Stocker une valeur calculable** (total, âge, nombre de commandes).
 :::
 
+## QCM
+
+:::quiz Teste-toi
+? Dans la méthode Merise, quel modèle décrit les données **sans parler de tables** ?
+- [x] Le MCD
+- [ ] Le MLD
+- [ ] Le MPD
+> Le MCD (conceptuel) décrit le monde réel avec des entités et des associations. Le MLD parle de tables et de clés, le MPD de code SQL.
+
+? « Une commande est passée par un et un seul client. » Quelle cardinalité écrit-on du côté COMMANDE de l'association PASSER ?
+- [ ] 0,n
+- [ ] 1,n
+- [x] 1,1
+- [ ] 0,1
+> Minimum 1 (une commande a toujours un client), maximum 1 (jamais deux). La cardinalité se lit depuis l'entité de départ.
+
+? Côté CLIENT de PASSER, la cardinalité est 0,n. Que signifie le **0** ?
+- [ ] Un client a au plus zéro commande
+- [x] Un client peut n'avoir passé aucune commande
+- [ ] Une commande peut n'avoir aucun client
+> Le minimum répond à « peut-il n'en avoir aucune ? ». Jules Leroy est inscrit mais n'a rien commandé : le minimum vaut bien 0.
+
+? Où placer la propriété `quantite` d'un produit dans une commande ?
+- [ ] Dans l'entité COMMANDE
+- [ ] Dans l'entité PRODUIT
+- [x] Sur l'association CONTENIR
+> La quantité dépend à la fois de la commande et du produit : elle appartient à l'association qui les relie.
+
+? Lesquelles sont des erreurs dans un MCD ? (plusieurs réponses)
+- [x] Ajouter une propriété `id_client` dans l'entité COMMANDE
+- [x] Stocker le montant total d'une commande alors qu'il se calcule
+- [x] Une entité sans identifiant
+- [ ] Une association qui porte des propriétés
+> Les clés étrangères n'apparaissent qu'au MLD, une valeur calculable ne se stocke pas, et chaque entité a un identifiant. Une association peut tout à fait porter des propriétés (comme CONTENIR).
+:::
+
 ## Exercices
 
 :::exercise

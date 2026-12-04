@@ -156,6 +156,42 @@ C'est une **concurrence d'accès**. Deux protections, à combiner :
 `BEGIN;` marche dans SQLite, PostgreSQL et MySQL. On voit aussi `BEGIN TRANSACTION;` (SQLite, SQL Server) et `START TRANSACTION;` (standard SQL, MySQL, PostgreSQL). En Java avec JDBC, on écrit `connexion.setAutoCommit(false)`, puis `connexion.commit()` ou `connexion.rollback()` : voir la leçon sur les [requêtes préparées](/cours/bases-de-donnees/03-aller-plus-loin/03-injection-sql).
 :::
 
+## QCM
+
+:::quiz Teste-toi
+? Quelle lettre d'ACID garantit le « tout ou rien » ?
+- [x] A, atomicité
+- [ ] C, cohérence
+- [ ] I, isolation
+- [ ] D, durabilité
+> L'atomicité : toutes les instructions de la transaction sont appliquées, ou aucune.
+
+? Dans SQLite : `BEGIN;` puis un `UPDATE` réussi, puis un `INSERT` refusé (clé étrangère), puis `COMMIT;`. Que devient l'`UPDATE` ?
+- [ ] Il est annulé automatiquement à cause de l'erreur
+- [x] Il est validé : seule l'instruction en erreur a été annulée
+- [ ] Le `COMMIT` échoue
+> SQLite n'annule que l'instruction fautive. C'est au programme de lancer `ROLLBACK` en cas d'erreur. PostgreSQL, lui, bloque la transaction jusqu'au `ROLLBACK`.
+
+? Que signifie le mode **autocommit** ?
+- [ ] Les transactions sont validées toutes les 5 secondes
+- [x] Chaque instruction est sa propre transaction, validée immédiatement
+- [ ] Le SGBD fait un `ROLLBACK` automatique en cas d'erreur
+> C'est le mode par défaut tant qu'on n'a pas écrit `BEGIN` (ou appelé `setAutoCommit(false)` en JDBC).
+
+? Deux clients achètent le dernier casque en même temps. Quelles protections évitent de le vendre deux fois ? (plusieurs réponses)
+- [x] `UPDATE produit SET stock = stock - 1 WHERE id = 5 AND stock > 0`, puis vérifier qu'une ligne a été modifiée
+- [x] Une contrainte `CHECK (stock >= 0)`
+- [ ] Lire le stock dans une requête, puis le diminuer plus tard dans une autre, sans transaction
+- [ ] Ajouter un `ORDER BY` à la requête
+> Le test et la modification doivent se faire en une seule opération atomique, et la contrainte bloque en dernier recours. Lire puis écrire séparément laisse passer la concurrence.
+
+? Que répond SQLite à un deuxième `BEGIN;` alors qu'une transaction est déjà ouverte ?
+- [ ] Il ouvre une transaction imbriquée
+- [x] `cannot start a transaction within a transaction`
+- [ ] Il valide la première transaction et en ouvre une nouvelle
+> SQLite n'imbrique pas les transactions avec `BEGIN` (il existe `SAVEPOINT` pour ça).
+:::
+
 ## Exercices
 
 :::exercise

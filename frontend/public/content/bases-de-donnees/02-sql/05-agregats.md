@@ -250,6 +250,46 @@ On **écrit** les clauses dans cet ordre, mais la base les **exécute** dans un 
 
 Cet ordre d'exécution explique pourquoi `WHERE` ne connaît pas les agrégats : ils ne sont pas encore calculés.
 
+## QCM
+
+:::quiz Teste-toi
+? Sur la table `client` (8 clients, un sans ville), que valent `COUNT(*)` et `COUNT(ville)` ?
+- [ ] 8 et 8
+- [x] 8 et 7
+- [ ] 7 et 7
+> `COUNT(*)` compte les lignes, `COUNT(colonne)` ignore les `NULL`.
+
+? Pour garder seulement les commandes dont le **total** dépasse 100 €, on filtre avec :
+- [ ] `WHERE SUM(quantite * prix_unitaire) > 100`
+- [x] `HAVING SUM(quantite * prix_unitaire) > 100`
+> `WHERE` filtre les lignes **avant** le regroupement : il ne connaît pas encore les totaux (erreur `misuse of aggregate`). `HAVING` filtre les groupes.
+
+? `categorie LEFT JOIN produit … GROUP BY categorie` : pour « Musique » (aucun produit), que vaut `COUNT(*)` ?
+- [ ] 0
+- [x] 1
+- [ ] `NULL`
+> Le `LEFT JOIN` crée une ligne pour Musique, avec `p.id` à `NULL`. `COUNT(*)` compte cette ligne ; il faut `COUNT(p.id)` pour obtenir 0.
+
+? Quelles fonctions **ignorent** les valeurs `NULL` ? (plusieurs réponses)
+- [x] `SUM(colonne)`
+- [x] `AVG(colonne)`
+- [x] `COUNT(colonne)`
+- [ ] `COUNT(*)`
+> Toutes les fonctions d'agrégat ignorent les `NULL`, sauf `COUNT(*)`, qui compte les lignes.
+
+? Dans quel ordre la base **exécute**-t-elle les clauses ?
+- [ ] `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`
+- [x] `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`
+- [ ] `FROM`, `GROUP BY`, `WHERE`, `HAVING`, `SELECT`
+> D'abord rassembler les tables, filtrer les lignes, faire les paquets, filtrer les paquets, puis calculer les colonnes et trier.
+
+? La commande 1 vaut 79,90 + 24,90 €, mais SQLite affiche `104.80000000000001`. Pourquoi ?
+- [ ] Un bug dans la requête
+- [x] Les prix sont stockés en virgule flottante binaire, qui ne représente pas exactement 79,9
+- [ ] SQLite ajoute une marge d'erreur volontaire
+> Même résultat en Java avec `79.9 + 24.9`. Solutions : `ROUND(…, 2)` à l'affichage, ou stocker des centimes en entier.
+:::
+
 ## Exercices
 
 :::exercise

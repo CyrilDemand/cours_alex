@@ -4,6 +4,7 @@ import { DomSanitizer, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { MarkdownService } from '../../core/markdown.service';
+import { handleQuizClick } from '../../core/quiz';
 
 /** Affiche une leçon : `/cours/:course/:chapter/:lesson` → `public/content/<course>/<chapter>/<lesson>.md`. */
 @Component({
@@ -44,8 +45,13 @@ export class LessonPage {
     });
   }
 
-  /** Les liens internes du Markdown passent par le routeur (pas de rechargement complet). */
+  /**
+   * Clics dans le contenu : QCM interactifs, et liens internes du Markdown qui passent par le
+   * routeur (pas de rechargement complet).
+   */
   protected onContentClick(event: MouseEvent): void {
+    // QCM (:::quiz) : choix, Valider, Recommencer.
+    if (handleQuizClick(event.target as Element)) return;
     const link = (event.target as HTMLElement).closest('a');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || link.target) return;
     const href = link.getAttribute('href') ?? '';

@@ -12,6 +12,7 @@ import sql from 'highlight.js/lib/languages/sql';
 import x86asm from 'highlight.js/lib/languages/x86asm';
 import { TocEntry } from './content.models';
 import { slugify } from './slugify';
+import { parseQuiz } from './quiz';
 
 hljs.registerLanguage('bash', bash);
 hljs.registerLanguage('sh', bash);
@@ -49,6 +50,16 @@ interface ContainerToken extends Tokens.Generic {
   title?: string;
   titleTokens: Tokens.Generic[];
   tokens: Tokens.Generic[];
+  quiz?: QuizTokens[];
+}
+
+interface QuizTokens {
+  question: Tokens.Generic[];
+  choices: { tokens: Tokens.Generic[]; correct: boolean }[];
+  explanation: Tokens.Generic[];
+  multiple: boolean;
+  /** La question annonce déjà « plusieurs réponses » : pas besoin du badge. */
+  announced: boolean;
 }
 
 /** Le sommaire est affiché en texte brut : on retire les entités HTML (`&#39;` → `'`). */
@@ -69,11 +80,56 @@ function escapeHtml(s: string): string {
   );
 }
 
+let quizCount = 0;
+
+/** HTML d'un QCM : l'état et les bonnes réponses sont dans des data-* (voir core/quiz.ts). */
+function renderQuiz(
+  title: string,
+  questions: QuizTokens[],
+  inline: (t: Tokens.Generic[]) => string,
+  block: (t: Tokens.Generic[]) => string,
+): string {
+  const id = `quiz-${++quizCount}`;
+  const items = questions.map((q, i) => {
+    const qid = `${id}-q${i + 1}`;
+    const choices = q.choices
+      .map((c, j) => {
+        const label = inline(c.tokens);
+        const data = `data-quiz-choice="${j}" data-correct="${c.correct}"`;
+        return q.multiple
+          ? `<li class="quiz-choice-item"><label class="quiz-choice"><input type="checkbox" ${data} /><span class="quiz-mark" aria-hidden="true"></span><span class="quiz-label">${label}</span></label></li>`
+          : `<li class="quiz-choice-item"><button type="button" class="quiz-choice" ${data}><span class="quiz-mark" aria-hidden="true"></span><span class="quiz-label">${label}</span></button></li>`;
+      })
+      .join('');
+    const badge =
+      q.multiple && !q.announced ? ' <span class="quiz-badge">plusieurs réponses</span>' : '';
+    const validate = q.multiple
+      ? '<button type="button" class="quiz-validate" data-quiz-validate>Valider</button>'
+      : '';
+    const expl = q.explanation.length
+      ? `<div class="quiz-expl" hidden>${block(q.explanation)}</div>`
+      : '';
+    return (
+      `<li class="quiz-q" data-quiz-q data-multiple="${q.multiple}" role="group" aria-labelledby="${qid}">` +
+      `<p class="quiz-question" id="${qid}">${inline(q.question)}${badge}</p>` +
+      `<ul class="quiz-choices">${choices}</ul>${validate}` +
+      `<p class="quiz-feedback" aria-live="polite"></p>${expl}</li>`
+    );
+  });
+  return (
+    `<section class="quiz" data-quiz aria-label="${escapeHtml(decodeEntities(title.replace(/<[^>]+>/g, '')))}">` +
+    `<p class="quiz-title">${title}</p><ol class="quiz-list">${items.join('')}</ol>` +
+    `<div class="quiz-footer"><span class="quiz-score" data-quiz-score>Score : 0 / ${questions.length}</span>` +
+    `<button type="button" class="quiz-reset" data-quiz-reset>Recommencer</button></div></section>\n`
+  );
+}
+
 /**
  * Blocs conteneurs :
  *   :::note Titre optionnel      → encadré (note, info, tip, warning, danger, definition, example, exercise)
  *   :::details Titre             → accordéon repliable
  *   :::details-open Titre        → accordéon ouvert par défaut
+ *   :::quiz Titre                → QCM interactif (syntaxe dans core/quiz.ts)
  * Pour imbriquer, utiliser plus de « : » sur le bloc extérieur (::::details … ::::).
  */
 const containerExtension: TokenizerAndRendererExtension = {
@@ -94,11 +150,33 @@ const containerExtension: TokenizerAndRendererExtension = {
       tokens: [],
     };
     if (token.title) token.titleTokens = this.lexer.inlineTokens(token.title);
+    if (token.kind === 'quiz') {
+      token.quiz = parseQuiz(match[4]).map((q) => ({
+        question: this.lexer.inlineTokens(q.text),
+        choices: q.choices.map((c) => ({
+          tokens: this.lexer.inlineTokens(c.text),
+          correct: c.correct,
+        })),
+        explanation: q.explanation ? this.lexer.blockTokens(q.explanation, []) : [],
+        multiple: q.multiple,
+        announced: /plusieurs\s+r[ée]ponses/i.test(q.text),
+      }));
+      return token;
+    }
     this.lexer.blockTokens(match[4], token.tokens);
     return token;
   },
   renderer(token) {
     const t = token as ContainerToken;
+    if (t.quiz) {
+      const title = t.title ? this.parser.parseInline(t.titleTokens) : 'QCM';
+      return renderQuiz(
+        title,
+        t.quiz,
+        (x) => this.parser.parseInline(x),
+        (x) => this.parser.parse(x),
+      );
+    }
     const body = this.parser.parse(t.tokens);
     if (t.kind === 'details' || t.kind === 'details-open') {
       const open = t.kind === 'details-open' ? ' open' : '';

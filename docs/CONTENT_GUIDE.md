@@ -77,6 +77,39 @@ Contenu déplié par défaut.
 :::
 ```
 
+## QCM
+
+Un bloc `:::quiz` affiche un questionnaire interactif, corrigé dans la page (rien n'est envoyé au serveur).
+
+```markdown
+:::quiz Testez-vous
+? Que garantit une clé primaire ?
+- [ ] Que la colonne est indexée en texte
+- [x] Que chaque ligne est identifiée de façon unique
+- [ ] Que la table ne contient pas de NULL dans toutes ses colonnes
+> La clé primaire identifie chaque ligne : deux lignes ne peuvent pas avoir la même valeur.
+
+? Lesquelles sont des commandes de modification de données ? (plusieurs réponses)
+- [x] `INSERT`
+- [x] `UPDATE`
+- [ ] `SELECT`
+> INSERT ajoute, UPDATE modifie, SELECT ne fait que lire.
+:::
+```
+
+| Ligne | Rôle |
+|---|---|
+| `:::quiz Titre` | début du bloc ; titre facultatif (« QCM » par défaut) |
+| `? …` | une question (Markdown inline autorisé : gras, `code`…) |
+| `- [ ] …` / `- [x] …` | un choix faux / juste |
+| `> …` | explication affichée après la réponse (facultative, plusieurs lignes `>` possibles) |
+
+- **Une seule** bonne réponse : l'élève clique sur un choix, la correction est immédiate.
+- **Plusieurs** bonnes réponses : cases à cocher et bouton « Valider ». Un badge « plusieurs réponses »
+  s'affiche, sauf si la question l'écrit déjà.
+- Score en bas du bloc (« Score : 3 / 5 ») et bouton « Recommencer ». Le QCM n'apparaît pas dans le
+  sommaire : mets-le sous un titre `## QCM` (avant `## Exercices`).
+
 ## Imbrication
 
 Le bloc extérieur prend **plus de `:`** que le bloc intérieur :

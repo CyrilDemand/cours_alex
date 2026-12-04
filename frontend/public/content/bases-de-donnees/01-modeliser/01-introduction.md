@@ -155,6 +155,43 @@ Avant d'écrire la moindre requête, il faut **décider quelles tables créer**.
 
 Ensuite, le chapitre [SQL](/cours/bases-de-donnees/02-sql/01-create-table) t'apprend à créer, remplir et interroger les tables.
 
+## QCM
+
+:::quiz Teste-toi
+? Qu'est-ce qu'un SGBD ?
+- [ ] Un fichier tableur partagé sur un serveur
+- [x] Le logiciel qui stocke les données, applique les règles et répond aux requêtes
+- [ ] Le langage utilisé pour interroger une base
+- [ ] Une table qui contient toutes les autres
+> Le SGBD (PostgreSQL, MySQL, SQLite…) gère la base. Le langage pour lui parler, c'est SQL.
+
+? Dans la table `client`, la ville de Manon Durand vaut `NULL`. Que signifie cette valeur ?
+- [ ] Le texte « NULL »
+- [ ] La chaîne vide `''`
+- [x] La valeur est inconnue (non renseignée)
+- [ ] Le nombre 0
+> `NULL` n'est ni un texte, ni une chaîne vide, ni zéro : c'est l'absence de valeur connue.
+
+? Quelles propriétés une clé primaire doit-elle respecter ? (plusieurs réponses)
+- [x] Sa valeur est unique dans la table
+- [x] Elle n'est jamais `NULL`
+- [ ] Ce doit être une adresse e-mail
+- [ ] Elle doit changer quand le client déménage
+> Unique et jamais vide. Elle doit aussi rester stable : on préfère un numéro sans signification à un e-mail, qui peut changer.
+
+? Que contient la colonne `commande.client_id` ?
+- [ ] Le nom et le prénom du client, recopiés
+- [x] La clé primaire (`id`) d'un client existant
+- [ ] Le nombre de commandes du client
+> C'est une clé étrangère : elle pointe vers `client.id`. La base refuse une valeur qui ne correspond à aucun client.
+
+? La clé primaire de `ligne_commande` est (`commande_id`, `produit_id`). Laquelle de ces paires de lignes est autorisée ?
+- [ ] `(4, 10)` et `(4, 10)`
+- [x] `(4, 10)` et `(8, 10)`
+- [ ] Aucune : une clé primaire ne peut pas avoir deux colonnes
+> Une clé primaire composée interdit seulement deux fois le **même couple**. Le même produit peut apparaître dans deux commandes différentes.
+:::
+
 ## Exercices
 
 :::exercise

@@ -183,6 +183,41 @@ On peut demander à la base de supprimer automatiquement les lignes dépendantes
 Dans une vraie application, on supprime rarement un client qui a des commandes : la comptabilité en a besoin. On ajoute plutôt une colonne `actif` ou `date_suppression` et on le « désactive ». C'est la **suppression logique** (*soft delete*).
 :::
 
+## QCM
+
+:::quiz Teste-toi
+? Que fait `UPDATE produit SET prix = 69.90;` ?
+- [ ] Rien, il manque le `WHERE`
+- [ ] Une erreur de syntaxe
+- [x] Met **tous** les produits à 69,90 €
+> Sans `WHERE`, `UPDATE` et `DELETE` s'appliquent à toutes les lignes, sans demander confirmation.
+
+? On insère un produit sans préciser `stock` (déclaré `NOT NULL DEFAULT 0`). Que vaut son stock ?
+- [ ] `NULL`
+- [x] `0`
+- [ ] Erreur `NOT NULL constraint failed`
+> Une colonne absente de la liste prend sa valeur `DEFAULT`. Sans `DEFAULT`, elle vaudrait `NULL` (et ici `NOT NULL` refuserait).
+
+? `DELETE FROM client WHERE id = 1;` alors que Léa Martin a des commandes et que les clés étrangères sont actives :
+- [ ] Le client et ses commandes sont supprimés
+- [ ] Le client est supprimé, ses commandes gardent `client_id = 1`
+- [x] La base refuse : `FOREIGN KEY constraint failed`
+> Par défaut, on ne peut pas supprimer une ligne encore référencée. Il faudrait `ON DELETE CASCADE` pour supprimer en cascade.
+
+? Quelles habitudes évitent un `DELETE` catastrophique ? (plusieurs réponses)
+- [x] Écrire d'abord un `SELECT` avec le même `WHERE` pour voir les lignes visées
+- [x] Faire le `DELETE` dans une transaction, pour pouvoir lancer `ROLLBACK`
+- [ ] Lancer le `DELETE`, puis vérifier avec un `SELECT`
+- [x] Avoir une sauvegarde de la base
+> Vérifier **après** coup ne sert à rien : les lignes sont déjà parties.
+
+? En SQL standard, que désigne `"Nantes"` (entre guillemets **doubles**) ?
+- [ ] Le texte Nantes
+- [x] Un identifiant : un nom de colonne ou de table
+- [ ] Un commentaire
+> Les textes s'écrivent entre apostrophes simples : `'Nantes'`. SQLite tolère `"Nantes"` comme texte si aucune colonne ne porte ce nom, mais c'est un piège : ne compte pas dessus.
+:::
+
 ## Exercices
 
 :::exercise
