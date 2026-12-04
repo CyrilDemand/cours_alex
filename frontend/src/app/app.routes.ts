@@ -25,6 +25,17 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/converter/converter').then((m) => m.ConverterPage),
   },
   {
+    path: 'outils/atelier-bdd',
+    title: 'Atelier BDD : MCD et schéma relationnel',
+    loadComponent: () => import('./pages/atelier-bdd/atelier-bdd').then((m) => m.AtelierBddPage),
+  },
+  {
+    path: 'outils/entrainement-sql',
+    title: 'Entraînement SQL',
+    loadComponent: () =>
+      import('./pages/entrainement-sql/entrainement-sql').then((m) => m.EntrainementSqlPage),
+  },
+  {
     path: '**',
     title: 'Page introuvable',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage),

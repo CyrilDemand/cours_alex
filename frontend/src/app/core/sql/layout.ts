@@ -33,12 +33,22 @@ export function computeLayers(nodes: LayoutNode[]): Map<string, number> {
   return layer;
 }
 
-/** Positionne les nœuds (coin haut-gauche) : une colonne par couche, ordonnées par barycentre. */
+/**
+ * Positionne les nœuds (coin haut-gauche) : une colonne par couche, ordonnées par barycentre.
+ * `hgap` sépare les couches, `vgap` les nœuds d'une même couche.
+ * `vertical` : une ligne par couche (de haut en bas), pour les zones étroites.
+ */
 export function layeredLayout(
   nodes: LayoutNode[],
-  opts: { hgap: number; vgap: number; margin: number },
+  opts: { hgap: number; vgap: number; margin: number; vertical?: boolean },
   layers = computeLayers(nodes),
 ): Map<string, Point> {
+  if (opts.vertical) {
+    // On calcule la mise en page horizontale de la figure transposée, puis on échange x et y.
+    const turned = nodes.map((n) => ({ ...n, width: n.height, height: n.width }));
+    const pos = layeredLayout(turned, { ...opts, vertical: false }, layers);
+    return new Map([...pos].map(([id, p]) => [id, { x: p.y, y: p.x }]));
+  }
   const columns: LayoutNode[][] = [];
   for (const n of nodes) (columns[layers.get(n.id) ?? 0] ??= []).push(n);
   const filled = columns.filter(Boolean);
@@ -56,7 +66,9 @@ export function layeredLayout(
     col.forEach((n, i) => rank.set(n.id, i));
   });
 
-  const heights = filled.map((col) => col.reduce((s, n) => s + n.height, 0) + opts.vgap * (col.length - 1));
+  const heights = filled.map(
+    (col) => col.reduce((s, n) => s + n.height, 0) + opts.vgap * (col.length - 1),
+  );
   const maxH = Math.max(0, ...heights);
   const pos = new Map<string, Point>();
   let x = opts.margin;
@@ -83,4 +95,13 @@ export function rectEdgePoint(c: Point, hw: number, hh: number, to: Point): Poin
 /** Largeur approximative d'un texte en police monospace. */
 export function textWidth(text: string, fontSize: number): number {
   return [...text].length * fontSize * 0.62;
+}
+
+/** Point du bord d'une ellipse (centre c, rayons rx/ry) dans la direction de `to`. */
+export function ellipseEdgePoint(c: Point, rx: number, ry: number, to: Point): Point {
+  const dx = to.x - c.x;
+  const dy = to.y - c.y;
+  if (dx === 0 && dy === 0) return c;
+  const t = 1 / Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry));
+  return { x: c.x + dx * t, y: c.y + dy * t };
 }

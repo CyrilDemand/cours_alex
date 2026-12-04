@@ -8,6 +8,7 @@ import java from 'highlight.js/lib/languages/java';
 import json from 'highlight.js/lib/languages/json';
 import plaintext from 'highlight.js/lib/languages/plaintext';
 import python from 'highlight.js/lib/languages/python';
+import sql from 'highlight.js/lib/languages/sql';
 import x86asm from 'highlight.js/lib/languages/x86asm';
 import { TocEntry } from './content.models';
 import { slugify } from './slugify';
@@ -21,6 +22,7 @@ hljs.registerLanguage('json', json);
 hljs.registerLanguage('plaintext', plaintext);
 hljs.registerLanguage('text', plaintext);
 hljs.registerLanguage('python', python);
+hljs.registerLanguage('sql', sql);
 hljs.registerLanguage('asm', x86asm);
 hljs.registerLanguage('x86asm', x86asm);
 

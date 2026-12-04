@@ -23,9 +23,11 @@ Niveau : débutant. Expliquer chaque terme la première fois, partir d'exemples 
 │   │   └── <cours>/
 │   │       ├── manifest.json      sommaire du cours : chapitres → leçons
 │   │       └── <chapitre>/<leçon>.md   une leçon = un fichier Markdown
+│   ├── public/sql/                bases d'entraînement SQL (niveau-1..3.sql) + entrainement.json (exercices)
+│   ├── src/app/core/sql/          SQLite dans le navigateur (sql.js) : exécution, schéma, MCD, garde-fou d'index
 │   ├── src/app/core/              services : contenu, rendu Markdown, thème
 │   ├── src/app/layout/            shell : en-tête + barre latérale (cours ou sommaire, recherche)
-│   ├── src/app/pages/             home (catalogue), course, lesson, converter (outil), not-found
+│   ├── src/app/pages/             home (catalogue), course, lesson, converter, atelier-bdd, entrainement-sql (outils), not-found
 │   ├── src/styles/                thème (variables CSS clair/sombre), prose, coloration
 │   ├── nginx.conf                 serveur de prod : SPA + proxy /api → backend
 │   └── Dockerfile

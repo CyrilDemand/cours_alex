@@ -38,9 +38,30 @@ export const ROWS_PER_SECOND = 400_000;
 export const TIMEOUT_SECONDS = 5;
 
 const NOT_ALIAS = new Set([
-  'where', 'join', 'inner', 'left', 'right', 'full', 'outer', 'cross', 'natural', 'on', 'using',
-  'group', 'order', 'limit', 'having', 'window', 'union', 'except', 'intersect', 'set', 'values',
-  'select', 'as', 'offset',
+  'where',
+  'join',
+  'inner',
+  'left',
+  'right',
+  'full',
+  'outer',
+  'cross',
+  'natural',
+  'on',
+  'using',
+  'group',
+  'order',
+  'limit',
+  'having',
+  'window',
+  'union',
+  'except',
+  'intersect',
+  'set',
+  'values',
+  'select',
+  'as',
+  'offset',
 ]);
 
 /** Supprime commentaires et chaînes pour analyser la requête sans faux positifs. */
@@ -106,7 +127,69 @@ export function analyzePlan(
 }
 
 export function formatCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`;
+  if (n >= 1_000_000)
+    return `${(n / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`;
   if (n >= 10_000) return `${Math.round(n / 1000).toLocaleString('fr-FR')} k`;
   return n.toLocaleString('fr-FR');
+}
+
+/** Explication en français d'une ligne de plan d'exécution SQLite. */
+export function explainStep(detail: string, sizes: Record<string, number> = {}): string {
+  const table = (name: string) => {
+    const n = sizes[name];
+    return n === undefined ? name : `${name} (${formatCount(n)} lignes)`;
+  };
+  let m: RegExpExecArray | null;
+  if ((m = /^SCAN (\S+)(?: AS \S+)? USING COVERING INDEX (\S+)/.exec(detail)))
+    return `Lit tout l’index ${m[2]} de ${m[1]} sans ouvrir la table : moins de données, mais toutes les entrées.`;
+  if ((m = /^SCAN (\S+)(?: AS \S+)? USING INDEX (\S+)/.exec(detail)))
+    return `Parcourt toute la table ${m[1]} dans l’ordre de l’index ${m[2]} (pratique pour un ORDER BY).`;
+  if (/^SCAN CONSTANT ROW/.test(detail)) return 'Pas de table à lire : une seule ligne calculée.';
+  if ((m = /^SCAN (\S+)/.exec(detail)))
+    return m[1].startsWith('(')
+      ? 'Parcourt le résultat d’une sous-requête.'
+      : `Parcourt TOUTE la table ${table(m[1])}, ligne par ligne.`;
+  if ((m = /^SEARCH (\S+)(?: AS \S+)? USING INTEGER PRIMARY KEY/.exec(detail)))
+    return `Va directement aux lignes de ${m[1]} grâce à la clé primaire.`;
+  if (
+    (m = /^SEARCH (\S+)(?: AS \S+)? USING (?:COVERING |PRIMARY KEY)?.*?INDEX (\S+) \((.*)\)/.exec(
+      detail,
+    ))
+  )
+    return `Cherche dans l’index ${m[2]} les lignes de ${m[1]} où ${m[3]} : seules ces lignes sont lues.`;
+  if ((m = /^SEARCH (\S+)(?: AS \S+)? USING AUTOMATIC/.exec(detail)))
+    return `SQLite fabrique un index temporaire sur ${m[1]} le temps de la requête.`;
+  if (/^SEARCH/.test(detail)) return 'Recherche ciblée grâce à un index.';
+  if (/TEMP B-TREE FOR ORDER BY/.test(detail))
+    return 'Trie le résultat (ORDER BY) dans une structure temporaire.';
+  if (/TEMP B-TREE FOR GROUP BY/.test(detail))
+    return 'Regroupe les lignes (GROUP BY) dans une structure temporaire.';
+  if (/TEMP B-TREE FOR (DISTINCT|COUNT\(DISTINCT\))/.test(detail))
+    return 'Élimine les doublons (DISTINCT).';
+  if (/CORRELATED .*SUBQUERY/.test(detail))
+    return 'Sous-requête corrélée : relancée pour chaque ligne de la requête principale.';
+  if (/SUBQUERY|MATERIALIZE|CO-ROUTINE/.test(detail)) return 'Calcule une sous-requête à part.';
+  if (/COMPOUND|UNION/.test(detail)) return 'Combine plusieurs SELECT (UNION…).';
+  return '';
+}
+
+/**
+ * Pistes d'index pour une requête refusée : colonnes de la table parcourue citées dans la requête
+ * et qui ne commencent aucun index existant.
+ */
+export function indexSuggestions(
+  sql: string,
+  table: { name: string; columns: { name: string }[]; indexes: { columns: string[] }[] },
+): string[] {
+  // Seules les colonnes qui servent à filtrer, joindre, regrouper ou trier comptent.
+  const all = stripLiterals(sql);
+  const start = /\b(where|on|group\s+by|order\s+by)\b/.exec(all)?.index;
+  if (start === undefined) return [];
+  const s = all.slice(start);
+  const indexed = new Set(table.indexes.map((i) => i.columns[0]?.toLowerCase()));
+  return table.columns
+    .map((c) => c.name)
+    .filter((c) => !indexed.has(c.toLowerCase()))
+    .filter((c) => new RegExp(`\\b${c.toLowerCase()}\\b`).test(s))
+    .map((c) => `CREATE INDEX idx_${table.name}_${c} ON ${table.name} (${c});`);
 }

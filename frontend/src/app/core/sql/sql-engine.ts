@@ -1,4 +1,5 @@
 import type { Database, SqlJsStatic, SqlValue } from 'sql.js';
+import type { PlanStep } from './plan-guard';
 
 /**
  * SQLite compilé en WebAssembly (sql.js) : toutes les requêtes s'exécutent dans le navigateur.
@@ -6,13 +7,28 @@ import type { Database, SqlJsStatic, SqlValue } from 'sql.js';
  */
 let loader: Promise<SqlJsStatic> | null = null;
 
+type InitSqlJs = (config: { locateFile: (file: string) => string }) => Promise<SqlJsStatic>;
+
+/**
+ * Charge sql.js à la demande : le script est copié tel quel dans `sqljs/` (voir angular.json)
+ * et ajouté à la page seulement quand un outil SQL est ouvert. Il n'alourdit donc pas le bundle.
+ */
 export function loadSqlJs(): Promise<SqlJsStatic> {
-  loader ??= import('sql.js').then((m) => {
-    const init = (m as unknown as { default: typeof m }).default ?? m;
-    return (init as unknown as (c: object) => Promise<SqlJsStatic>)({
-      locateFile: (file: string) => `/sqljs/${file}`,
+  loader ??= new Promise<InitSqlJs>((resolve, reject) => {
+    const w = window as unknown as { initSqlJs?: InitSqlJs };
+    if (w.initSqlJs) return resolve(w.initSqlJs);
+    const script = document.createElement('script');
+    script.src = '/sqljs/sql-wasm.js';
+    script.onload = () =>
+      w.initSqlJs ? resolve(w.initSqlJs) : reject(new Error('sql.js introuvable'));
+    script.onerror = () => reject(new Error('impossible de télécharger /sqljs/sql-wasm.js'));
+    document.head.appendChild(script);
+  })
+    .then((init) => init({ locateFile: (file) => `/sqljs/${file}` }))
+    .catch((e) => {
+      loader = null; // on pourra réessayer
+      throw e;
     });
-  });
   return loader;
 }
 
@@ -53,12 +69,13 @@ export function runScript(
   db: Database,
   script: string,
   beforeEach?: (sql: string) => string | null,
+  maxRows = MAX_DISPLAY_ROWS,
 ): RunOutcome {
   const results: StatementResult[] = [];
   let current: string | undefined;
   try {
     for (const stmt of db.iterateStatements(script)) {
-      current = stmt.getSQL().trim();
+      current = stripLeadingComments(stmt.getSQL());
       const refusal = beforeEach?.(current);
       if (refusal) {
         stmt.free();
@@ -68,7 +85,7 @@ export function runScript(
       const rows: Cell[][] = [];
       let rowCount = 0;
       while (stmt.step()) {
-        if (rows.length < MAX_DISPLAY_ROWS) rows.push(stmt.get());
+        if (rows.length < maxRows) rows.push(stmt.get());
         rowCount++;
       }
       stmt.free();
@@ -83,9 +100,40 @@ export function runScript(
       });
     }
   } catch (e) {
-    return { results, error: { message: translateError(String((e as Error).message ?? e)), sql: current } };
+    return {
+      results,
+      error: { message: translateError(String((e as Error).message ?? e)), sql: current },
+    };
   }
   return { results };
+}
+
+/**
+ * Sauvegarde la base dans un tableau d'octets (fichier SQLite).
+ * sql.js ferme puis rouvre la base pendant l'export : on réactive les clés étrangères.
+ */
+export function exportDatabase(db: Database): Uint8Array {
+  const data = db.export();
+  db.run('PRAGMA foreign_keys = ON');
+  return data;
+}
+
+/** Plan d'exécution d'une instruction (EXPLAIN QUERY PLAN), ou [] si SQLite ne peut pas le donner. */
+export function explainPlan(db: Database, sql: string): PlanStep[] {
+  try {
+    return queryAll(db, `EXPLAIN QUERY PLAN ${sql}`).map((r) => ({
+      id: Number(r[0]),
+      parent: Number(r[1]),
+      detail: String(r[3]),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/** Retire les commentaires (ligne `--` ou bloc) placés avant une instruction. */
+export function stripLeadingComments(sql: string): string {
+  return sql.replace(/^(?:\s+|--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)*/, '').trim();
 }
 
 /** Exécute une requête et renvoie toutes ses lignes (usage interne : introspection, correction). */
@@ -110,10 +158,16 @@ export function translateError(message: string): string {
     [/incomplete input/, 'la requête est incomplète (parenthèse ou guillemet non fermé ?)'],
     [/UNIQUE constraint failed: (\S+)/, 'valeur déjà présente dans $1, qui doit être unique'],
     [/NOT NULL constraint failed: (\S+)/, '$1 ne peut pas être vide (NOT NULL)'],
-    [/FOREIGN KEY constraint failed/, 'clé étrangère invalide : la ligne référencée n’existe pas, ou d’autres lignes pointent encore vers celle-ci'],
+    [
+      /FOREIGN KEY constraint failed/,
+      'clé étrangère invalide : la ligne référencée n’existe pas, ou d’autres lignes pointent encore vers celle-ci',
+    ],
     [/CHECK constraint failed: (.*)/, 'la contrainte CHECK « $1 » n’est pas respectée'],
     [/table (\S+) already exists/, 'la table $1 existe déjà'],
-    [/ambiguous column name: (\S+)/, 'la colonne $1 existe dans plusieurs tables : préfixe-la (ex. client.$1)'],
+    [
+      /ambiguous column name: (\S+)/,
+      'la colonne $1 existe dans plusieurs tables : préfixe-la (ex. client.$1)',
+    ],
     [/misuse of aggregate/, 'fonction d’agrégat mal utilisée (dans un WHERE ? utilise HAVING)'],
   ];
   for (const [re, fr] of rules) {
@@ -126,7 +180,8 @@ export function translateError(message: string): string {
 /** Affichage d'une valeur : NULL explicite, flottants sans bruit (59.970000001 → 59.97). */
 export function formatCell(v: Cell): string {
   if (v === null || v === undefined) return 'NULL';
-  if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(parseFloat(v.toPrecision(12)));
+  if (typeof v === 'number')
+    return Number.isInteger(v) ? String(v) : String(parseFloat(v.toPrecision(12)));
   if (v instanceof Uint8Array) return `<BLOB ${v.length} octets>`;
   return String(v);
 }

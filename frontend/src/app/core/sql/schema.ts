@@ -45,10 +45,18 @@ export function readSchema(db: Database): DbSchema {
   ).map((r) => String(r[0]));
 
   const tables = names.map((name): TableInfo => {
-    const cols = queryAll(db, 'SELECT name, type, "notnull", dflt_value, pk FROM pragma_table_info(?)', [name]);
+    const cols = queryAll(
+      db,
+      'SELECT name, type, "notnull", dflt_value, pk FROM pragma_table_info(?)',
+      [name],
+    );
     const pkCols = cols.filter((c) => Number(c[4]) > 0).sort((a, b) => Number(a[4]) - Number(b[4]));
 
-    const fkRows = queryAll(db, 'SELECT id, seq, "table", "from", "to" FROM pragma_foreign_key_list(?)', [name]);
+    const fkRows = queryAll(
+      db,
+      'SELECT id, seq, "table", "from", "to" FROM pragma_foreign_key_list(?)',
+      [name],
+    );
     const fkById = new Map<number, ForeignKey>();
     for (const [id, , table, from, to] of fkRows) {
       const fk = fkById.get(Number(id)) ?? { columns: [], table: String(table), refColumns: [] };
@@ -60,18 +68,24 @@ export function readSchema(db: Database): DbSchema {
 
     const indexes: IndexInfo[] = [];
     // INTEGER PRIMARY KEY n'apparaît pas dans index_list (c'est le rowid) : on l'ajoute.
-    const hasPkIndex = queryAll(db, 'SELECT 1 FROM pragma_index_list(?) WHERE origin = \'pk\'', [name]).length > 0;
+    const hasPkIndex =
+      queryAll(db, "SELECT 1 FROM pragma_index_list(?) WHERE origin = 'pk'", [name]).length > 0;
     if (pkCols.length && !hasPkIndex) {
-      indexes.push({ name: 'PRIMARY KEY', columns: pkCols.map((c) => String(c[0])), unique: true, origin: 'pk' });
+      indexes.push({
+        name: 'PRIMARY KEY',
+        columns: pkCols.map((c) => String(c[0])),
+        unique: true,
+        origin: 'pk',
+      });
     }
     for (const [idxName, unique, origin] of queryAll(
       db,
       'SELECT name, "unique", origin FROM pragma_index_list(?) ORDER BY seq DESC',
       [name],
     )) {
-      const columns = queryAll(db, 'SELECT name FROM pragma_index_info(?) ORDER BY seqno', [String(idxName)]).map((r) =>
-        String(r[0]),
-      );
+      const columns = queryAll(db, 'SELECT name FROM pragma_index_info(?) ORDER BY seqno', [
+        String(idxName),
+      ]).map((r) => String(r[0]));
       const o = origin === 'pk' || origin === 'u' ? origin : 'c';
       indexes.push({
         name: o === 'pk' ? 'PRIMARY KEY' : String(idxName),
@@ -85,7 +99,9 @@ export function readSchema(db: Database): DbSchema {
       indexes.filter((i) => i.unique && i.columns.length === 1).map((i) => i.columns[0]),
     );
 
-    const rowCount = Number(queryAll(db, `SELECT count(*) FROM "${name.replace(/"/g, '""')}"`)[0][0]);
+    const rowCount = Number(
+      queryAll(db, `SELECT count(*) FROM "${name.replace(/"/g, '""')}"`)[0][0],
+    );
 
     return {
       name,

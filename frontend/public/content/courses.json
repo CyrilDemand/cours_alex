@@ -1,7 +1,7 @@
 {
   "siteName": "cours.alex",
   "title": "Les bases de l'informatique",
-  "description": "Des cours courts et concrets pour bien démarrer en BUT informatique : comment marche une machine, programmer en Java, écrire du code propre, créer une API avec Spring Boot et travailler avec Git.",
+  "description": "Des cours courts et concrets pour bien démarrer en BUT informatique : comment marche une machine, programmer en Java, écrire du code propre, créer une API avec Spring Boot, travailler avec Git et interroger une base de données en SQL.",
   "courses": [
     {
       "id": "architecture-ordinateurs",
@@ -42,6 +42,14 @@
       "icon": "⎇",
       "level": "Débutant",
       "tags": ["git", "github", "outils"]
+    },
+    {
+      "id": "bases-de-donnees",
+      "title": "Bases de données",
+      "description": "Modéliser des données (MCD, MLD, normalisation) puis les interroger en SQL : tables, jointures, agrégats, index, transactions et requêtes préparées.",
+      "icon": "BDD",
+      "level": "Débutant",
+      "tags": ["sql", "merise", "sqlite", "modélisation"]
     }
   ]
 }

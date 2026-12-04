@@ -1,0 +1,279 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "title": "La petite boutique",
+      "description": "Une boutique en ligne qui débute : **8 clients**, 4 catégories, 12 produits et 12 commandes. C'est la base des exemples du [cours Bases de données](/cours/bases-de-donnees).\n\nTables : `client`, `categorie`, `produit` (→ `categorie`), `commande` (→ `client`) et `ligne_commande`, la table de liaison entre `commande` et `produit` (quantité et prix payé).",
+      "script": "/sql/niveau-1.sql",
+      "simulatedRows": null,
+      "exercises": [
+        {
+          "id": "1-01",
+          "title": "Tous les clients",
+          "statement": "Affiche le **nom** et le **prénom** de tous les clients.",
+          "hint": "`SELECT colonne1, colonne2 FROM table;` La table s'appelle `client`.",
+          "solution": "SELECT nom, prenom FROM client;",
+          "ordered": false
+        },
+        {
+          "id": "1-02",
+          "title": "Les petits prix",
+          "statement": "Affiche le **nom** et le **prix** des produits qui coûtent **moins de 20 €**.",
+          "hint": "Filtre les lignes avec `WHERE prix < 20`.",
+          "solution": "SELECT nom, prix FROM produit WHERE prix < 20;",
+          "ordered": false
+        },
+        {
+          "id": "1-03",
+          "title": "Les clients lyonnais",
+          "statement": "Affiche le **prénom**, le **nom** et l'**e-mail** des clients qui habitent **Lyon**.",
+          "hint": "Un texte s'écrit entre apostrophes simples : `ville = 'Lyon'`.",
+          "solution": "SELECT prenom, nom, email FROM client WHERE ville = 'Lyon';",
+          "ordered": false
+        },
+        {
+          "id": "1-04",
+          "title": "Du plus cher au moins cher",
+          "statement": "Affiche le **nom** et le **prix** de tous les produits, **du plus cher au moins cher**.",
+          "hint": "`ORDER BY colonne DESC` trie dans l'ordre décroissant.",
+          "solution": "SELECT nom, prix FROM produit ORDER BY prix DESC;",
+          "ordered": true
+        },
+        {
+          "id": "1-05",
+          "title": "La ville inconnue",
+          "statement": "Affiche le **prénom** et le **nom** des clients dont la **ville n'est pas renseignée**.",
+          "hint": "`ville = NULL` ne marche pas : une comparaison avec `NULL` n'est jamais vraie. Utilise `IS NULL`.",
+          "solution": "SELECT prenom, nom FROM client WHERE ville IS NULL;",
+          "ordered": false
+        },
+        {
+          "id": "1-06",
+          "title": "Les commandes en cours",
+          "statement": "Combien y a-t-il de commandes au statut **en cours** ? Affiche un seul nombre.",
+          "hint": "`COUNT(*)` compte les lignes qui passent le `WHERE`.",
+          "solution": "SELECT COUNT(*) FROM commande WHERE statut = 'en cours';",
+          "ordered": false
+        },
+        {
+          "id": "1-07",
+          "title": "Qui a commandé quoi ?",
+          "statement": "Pour chaque commande **livrée**, affiche son **numéro** (`id`), sa **date** et le **nom** et le **prénom** du client.",
+          "hint": "Les commandes ne contiennent que `client_id`. Joins la table `client` : `JOIN client ON client.id = commande.client_id`.",
+          "solution": "SELECT co.id, co.date_commande, cl.nom, cl.prenom\nFROM commande co\nJOIN client cl ON cl.id = co.client_id\nWHERE co.statut = 'livrée';",
+          "ordered": false
+        },
+        {
+          "id": "1-08",
+          "title": "Produits par catégorie",
+          "statement": "Affiche le **nom de chaque catégorie** et son **nombre de produits**, y compris les catégories **sans produit** (avec 0).",
+          "hint": "`GROUP BY` sur la catégorie. Pour garder la catégorie vide, il faut un `LEFT JOIN`, et compter `COUNT(p.id)` plutôt que `COUNT(*)`.",
+          "solution": "SELECT c.nom, COUNT(p.id) AS nb_produits\nFROM categorie c\nLEFT JOIN produit p ON p.categorie_id = c.id\nGROUP BY c.id, c.nom;",
+          "ordered": false
+        },
+        {
+          "id": "1-09",
+          "title": "Jamais commandé",
+          "statement": "Affiche le **prénom** et le **nom** des clients qui n'ont **jamais** passé de commande.",
+          "hint": "Deux méthodes : `WHERE id NOT IN (SELECT client_id FROM commande)`, ou un `LEFT JOIN commande` en gardant les lignes où la commande est `NULL`.",
+          "solution": "SELECT prenom, nom FROM client\nWHERE id NOT IN (SELECT client_id FROM commande);",
+          "ordered": false
+        },
+        {
+          "id": "1-10",
+          "title": "Le montant des commandes",
+          "statement": "Affiche le **numéro** de chaque commande et son **montant total** (somme de `quantite × prix_unitaire` de ses lignes), **arrondi au centime**, de la plus grosse commande à la plus petite.",
+          "hint": "Tout est dans `ligne_commande` : `GROUP BY commande_id`, puis `ROUND(SUM(quantite * prix_unitaire), 2)` et un `ORDER BY … DESC`.",
+          "solution": "SELECT commande_id, ROUND(SUM(quantite * prix_unitaire), 2) AS total\nFROM ligne_commande\nGROUP BY commande_id\nORDER BY total DESC;",
+          "ordered": true
+        },
+        {
+          "id": "1-11",
+          "title": "Les meilleurs clients",
+          "statement": "Affiche le **prénom**, le **nom** et le **montant total dépensé** (arrondi au centime) de chaque client, **sans compter les commandes annulées**, du plus dépensier au moins dépensier.",
+          "hint": "Il faut trois tables : `client`, `commande` et `ligne_commande`. Filtre le statut dans le `WHERE` (avant le regroupement), puis `GROUP BY` le client.",
+          "solution": "SELECT cl.prenom, cl.nom, ROUND(SUM(lc.quantite * lc.prix_unitaire), 2) AS depense\nFROM client cl\nJOIN commande co ON co.client_id = cl.id\nJOIN ligne_commande lc ON lc.commande_id = co.id\nWHERE co.statut <> 'annulée'\nGROUP BY cl.id, cl.prenom, cl.nom\nORDER BY depense DESC;",
+          "ordered": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "La PME de distribution",
+      "description": "Une entreprise qui vend du matériel à d'autres entreprises : **60 employés** répartis dans 8 départements, **500 clients**, 12 fournisseurs, 200 produits, **3 000 commandes**.\n\nNouveautés : `employe.manager_id` pointe vers un autre employé (**auto-jointure**) ; chaque commande est gérée par un employé (`commande.employe_id`) ; chaque produit vient d'un `fournisseur`. Les requêtes demandent souvent plusieurs jointures, des `GROUP BY` / `HAVING` et des sous-requêtes.",
+      "script": "/sql/niveau-2.sql",
+      "simulatedRows": null,
+      "exercises": [
+        {
+          "id": "2-01",
+          "title": "Le service informatique",
+          "statement": "Affiche le **prénom**, le **nom** et le **poste** des employés du département **Informatique**.",
+          "hint": "Le nom du département est dans `departement`. Joins-la sur `employe.departement_id`.",
+          "solution": "SELECT e.prenom, e.nom, e.poste\nFROM employe e\nJOIN departement d ON d.id = e.departement_id\nWHERE d.nom = 'Informatique';",
+          "ordered": false
+        },
+        {
+          "id": "2-02",
+          "title": "Chacun son manager",
+          "statement": "Pour **chaque** employé, affiche son **prénom** et son **nom**, puis le **prénom** et le **nom de son manager**. Le PDG n'a pas de manager : il doit apparaître quand même (avec `NULL`).",
+          "hint": "C'est une **auto-jointure** : la table `employe` est jointe à elle-même, avec deux alias (`e` pour l'employé, `m` pour le manager) et `m.id = e.manager_id`. Pour garder le PDG, il faut un `LEFT JOIN`.",
+          "solution": "SELECT e.prenom, e.nom, m.prenom AS prenom_manager, m.nom AS nom_manager\nFROM employe e\nLEFT JOIN employe m ON m.id = e.manager_id;",
+          "ordered": false
+        },
+        {
+          "id": "2-03",
+          "title": "Plus ancien que son chef",
+          "statement": "Affiche le **prénom**, le **nom** et la **date d'embauche** des employés embauchés **avant leur propre manager**, ainsi que le **prénom**, le **nom** et la **date d'embauche** du manager.",
+          "hint": "Auto-jointure (`e` et `m`), puis compare les deux dates : `e.date_embauche < m.date_embauche`.",
+          "solution": "SELECT e.prenom, e.nom, e.date_embauche, m.prenom, m.nom, m.date_embauche\nFROM employe e\nJOIN employe m ON m.id = e.manager_id\nWHERE e.date_embauche < m.date_embauche;",
+          "ordered": false
+        },
+        {
+          "id": "2-04",
+          "title": "Les produits venus du Japon",
+          "statement": "Affiche le **nom** de chaque produit fourni par un fournisseur **japonais** (`pays = 'Japon'`), avec le **nom de sa catégorie** et le **nom du fournisseur**.",
+          "hint": "Trois tables : `produit`, `categorie` et `fournisseur`. Pense à renommer les colonnes `nom` avec `AS` pour t'y retrouver.",
+          "solution": "SELECT p.nom AS produit, c.nom AS categorie, f.nom AS fournisseur\nFROM produit p\nJOIN categorie c ON c.id = p.categorie_id\nJOIN fournisseur f ON f.id = p.fournisseur_id\nWHERE f.pays = 'Japon';",
+          "ordered": false
+        },
+        {
+          "id": "2-05",
+          "title": "Effectifs et salaires",
+          "statement": "Pour chaque département, affiche son **nom**, son **nombre d'employés** et le **salaire moyen** (arrondi au centime), **trié par nom de département**.",
+          "hint": "`GROUP BY` le département, `COUNT(*)` et `ROUND(AVG(salaire), 2)`, puis `ORDER BY d.nom`.",
+          "solution": "SELECT d.nom, COUNT(*) AS nb_employes, ROUND(AVG(e.salaire), 2) AS salaire_moyen\nFROM employe e\nJOIN departement d ON d.id = e.departement_id\nGROUP BY d.id, d.nom\nORDER BY d.nom;",
+          "ordered": true
+        },
+        {
+          "id": "2-06",
+          "title": "Le chiffre d'affaires par catégorie",
+          "statement": "Affiche le **nom de chaque catégorie** et son **chiffre d'affaires** (somme de `quantite × prix_unitaire`) sur les commandes **livrées**, arrondi au centime, **du plus grand au plus petit**.",
+          "hint": "Quatre tables : `ligne_commande` → `produit` → `categorie`, et `ligne_commande` → `commande` pour le statut.",
+          "solution": "SELECT cat.nom, ROUND(SUM(lc.quantite * lc.prix_unitaire), 2) AS chiffre_affaires\nFROM ligne_commande lc\nJOIN produit p ON p.id = lc.produit_id\nJOIN categorie cat ON cat.id = p.categorie_id\nJOIN commande c ON c.id = lc.commande_id\nWHERE c.statut = 'livrée'\nGROUP BY cat.id, cat.nom\nORDER BY chiffre_affaires DESC;",
+          "ordered": true
+        },
+        {
+          "id": "2-07",
+          "title": "Les commerciaux en 2025",
+          "statement": "Chaque commande est gérée par un employé (`commande.employe_id`). Affiche le **prénom**, le **nom** et le **chiffre d'affaires 2025** (commandes **livrées** datées de 2025, arrondi au centime) de chaque employé concerné, **du meilleur au moins bon**.",
+          "hint": "Filtre l'année avec `c.date_commande BETWEEN '2025-01-01' AND '2025-12-31'` dans le `WHERE`, puis regroupe par employé.",
+          "solution": "SELECT e.prenom, e.nom, ROUND(SUM(lc.quantite * lc.prix_unitaire), 2) AS chiffre_affaires\nFROM commande c\nJOIN employe e ON e.id = c.employe_id\nJOIN ligne_commande lc ON lc.commande_id = c.id\nWHERE c.statut = 'livrée' AND c.date_commande BETWEEN '2025-01-01' AND '2025-12-31'\nGROUP BY e.id, e.prenom, e.nom\nORDER BY chiffre_affaires DESC;",
+          "ordered": true
+        },
+        {
+          "id": "2-08",
+          "title": "Les clients suisses fidèles",
+          "statement": "Affiche la **raison sociale**, la **ville** et le **nombre de commandes** des clients **suisses** qui ont passé **au moins 7 commandes**.",
+          "hint": "Le pays se filtre dans le `WHERE` (sur les lignes), le nombre de commandes dans le `HAVING` (sur les groupes).",
+          "solution": "SELECT cl.raison_sociale, cl.ville, COUNT(*) AS nb_commandes\nFROM commande c\nJOIN client cl ON cl.id = c.client_id\nWHERE cl.pays = 'Suisse'\nGROUP BY cl.id, cl.raison_sociale, cl.ville\nHAVING COUNT(*) >= 7;",
+          "ordered": false
+        },
+        {
+          "id": "2-09",
+          "title": "Les clients sans commande",
+          "statement": "Affiche la **raison sociale** et le **pays** des clients qui n'ont **jamais** passé de commande.",
+          "hint": "`NOT EXISTS (SELECT 1 FROM commande c WHERE c.client_id = cl.id)`, ou `NOT IN`, ou un `LEFT JOIN` + `IS NULL`.",
+          "solution": "SELECT cl.raison_sociale, cl.pays\nFROM client cl\nWHERE NOT EXISTS (SELECT 1 FROM commande c WHERE c.client_id = cl.id);",
+          "ordered": false
+        },
+        {
+          "id": "2-10",
+          "title": "Au-dessus de la moyenne du service",
+          "statement": "Affiche le **prénom**, le **nom**, le **salaire** et le **nom du département** des employés qui gagnent **plus que le salaire moyen de leur propre département**.",
+          "hint": "Une sous-requête **corrélée** : `e.salaire > (SELECT AVG(e2.salaire) FROM employe e2 WHERE e2.departement_id = e.departement_id)`.",
+          "solution": "SELECT e.prenom, e.nom, e.salaire, d.nom AS departement\nFROM employe e\nJOIN departement d ON d.id = e.departement_id\nWHERE e.salaire > (\n  SELECT AVG(e2.salaire) FROM employe e2 WHERE e2.departement_id = e.departement_id\n);",
+          "ordered": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "La grande marketplace",
+      "description": "Une plateforme de vente en ligne à très gros volume : **≈ 2,5 M clients**, 1,2 M produits, **≈ 30 M commandes**, 90 M lignes de commande, 8 M avis. Le volume est **simulé** : la base contient un échantillon, mais chaque requête est jugée comme si les tables étaient pleines.\n\nUne requête qui doit lire toute une grosse table (`SCAN` dans le plan d'exécution) est **annulée** : délai dépassé. Il faut passer par les **index** : `client.email` (unique), `produit.categorie_id`, `produit.vendeur_id`, `commande.client_id`, `commande.date_commande`, `avis.produit_id`, et les clés primaires. Certaines colonnes n'en ont pas (`client.ville`, `commande.statut`, `ligne_commande.produit_id`…) : à toi d'en créer quand l'énoncé le demande. Voir la leçon [Index et plan d'exécution](/cours/bases-de-donnees/03-aller-plus-loin/01-index).",
+      "script": "/sql/niveau-3.sql",
+      "simulatedRows": {
+        "client": 2500000,
+        "produit": 1200000,
+        "commande": 30000000,
+        "ligne_commande": 90000000,
+        "avis": 8000000,
+        "vendeur": 80000,
+        "categorie": 50
+      },
+      "exercises": [
+        {
+          "id": "3-01",
+          "title": "Retrouver un client",
+          "statement": "Un client appelle le service client. Il donne son e-mail : `jules.garcia.1@exemple.fr`. Affiche son **id**, son **nom**, son **prénom** et sa **ville**.",
+          "hint": "La colonne `email` est `UNIQUE` : la base a donc créé un index dessus. Un `WHERE email = '…'` est instantané.",
+          "solution": "SELECT id, nom, prenom, ville FROM client WHERE email = 'jules.garcia.1@exemple.fr';",
+          "ordered": false
+        },
+        {
+          "id": "3-02",
+          "title": "L'historique d'un client",
+          "statement": "Affiche l'**id**, la **date** et le **montant** des commandes du client dont l'e-mail est `jules.garcia.1@exemple.fr`, **de la plus ancienne à la plus récente**.",
+          "hint": "Joins `commande` et `client`, et filtre sur l'e-mail. Ne filtre pas sur le nom : `client.nom` n'a pas d'index, la base devrait lire 2,5 millions de clients. Ici, elle trouve le client par l'index de l'e-mail, puis ses commandes par `idx_commande_client`.",
+          "solution": "SELECT co.id, co.date_commande, co.montant\nFROM commande co\nJOIN client cl ON cl.id = co.client_id\nWHERE cl.email = 'jules.garcia.1@exemple.fr'\nORDER BY co.date_commande;",
+          "ordered": true
+        },
+        {
+          "id": "3-03",
+          "title": "Le chiffre d'une journée",
+          "statement": "Affiche le **nombre de commandes** et le **chiffre d'affaires** (somme de `montant`, arrondie au centime) du **28 novembre 2025**.",
+          "hint": "`commande.date_commande` a un index (`idx_commande_date`) : un `WHERE date_commande = '2025-11-28'` va directement aux bonnes lignes.",
+          "solution": "SELECT COUNT(*) AS nb_commandes, ROUND(SUM(montant), 2) AS chiffre_affaires\nFROM commande\nWHERE date_commande = '2025-11-28';",
+          "ordered": false
+        },
+        {
+          "id": "3-04",
+          "title": "Les dix dernières commandes",
+          "statement": "Affiche l'**id**, la **date** et le **montant** des **10 commandes les plus récentes**, de la plus récente à la plus ancienne. À date égale, la commande avec le plus grand `id` passe d'abord.",
+          "hint": "`ORDER BY date_commande DESC, id DESC LIMIT 10`. L'index sur la date est déjà trié : la base le lit à l'envers et s'arrête après 10 lignes.",
+          "solution": "SELECT id, date_commande, montant\nFROM commande\nORDER BY date_commande DESC, id DESC\nLIMIT 10;",
+          "ordered": true
+        },
+        {
+          "id": "3-05",
+          "title": "La boutique d'un vendeur",
+          "statement": "Affiche le **nom** et le **prix** des produits du vendeur n° **38**, **du plus cher au moins cher**.",
+          "hint": "`produit.vendeur_id` est indexé (`idx_produit_vendeur`).",
+          "solution": "SELECT nom, prix FROM produit WHERE vendeur_id = 38 ORDER BY prix DESC;",
+          "ordered": true
+        },
+        {
+          "id": "3-06",
+          "title": "Les avis d'un produit",
+          "statement": "Affiche le **prénom** et le **nom** des clients qui ont laissé un avis sur le produit n° **98**, avec la **note** et la **date de l'avis**, **du plus ancien au plus récent**.",
+          "hint": "Pars de `avis` filtré par `produit_id` (indexé par `idx_avis_produit`), puis joins `client` par sa clé primaire.",
+          "solution": "SELECT cl.prenom, cl.nom, a.note, a.date_avis\nFROM avis a\nJOIN client cl ON cl.id = a.client_id\nWHERE a.produit_id = 98\nORDER BY a.date_avis;",
+          "ordered": true
+        },
+        {
+          "id": "3-07",
+          "title": "Les clients de Brest (index à créer)",
+          "statement": "Le service marketing veut savoir **combien de clients habitent Brest**.\n\nEssaie d'abord la requête évidente : elle est **annulée**, car `client.ville` n'a pas d'index et la base devrait lire les 2,5 millions de clients. **Crée un index** sur cette colonne avec `CREATE INDEX`, puis relance ta requête.",
+          "hint": "`CREATE INDEX idx_client_ville ON client (ville);` puis `SELECT COUNT(*) FROM client WHERE ville = 'Brest';`. Regarde l'onglet « Plan d'exécution » avant et après : `SCAN client` devient `SEARCH client USING COVERING INDEX idx_client_ville`.",
+          "solution": "CREATE INDEX IF NOT EXISTS idx_client_ville ON client (ville);\nSELECT COUNT(*) FROM client WHERE ville = 'Brest';",
+          "ordered": false
+        },
+        {
+          "id": "3-08",
+          "title": "Les ventes d'un produit (index à créer)",
+          "statement": "Combien d'exemplaires du produit n° **98** ont été vendus au total (somme des `quantite` dans `ligne_commande`) ?\n\nLa clé primaire de `ligne_commande` est `(commande_id, produit_id)` : son index commence par `commande_id`, il ne sert à rien pour chercher un `produit_id`. Sans nouvel index, la requête doit lire 90 millions de lignes. **Crée l'index qui manque**, puis lance la requête.",
+          "hint": "`CREATE INDEX idx_ligne_commande_produit ON ligne_commande (produit_id);` Un index sur plusieurs colonnes ne sert que si la recherche porte sur **sa première colonne**, comme un annuaire trié par nom puis prénom ne permet pas de chercher par prénom.",
+          "solution": "CREATE INDEX IF NOT EXISTS idx_ligne_commande_produit ON ligne_commande (produit_id);\nSELECT SUM(quantite) FROM ligne_commande WHERE produit_id = 98;",
+          "ordered": false
+        },
+        {
+          "id": "3-09",
+          "title": "Brest en novembre",
+          "statement": "Combien de commandes ont été passées **depuis le 1er novembre 2025** (inclus) par des clients qui habitent **Brest** ?\n\nRésous-le **sans créer d'index** (si tu as fait l'exercice « Les clients de Brest », supprime d'abord ton index avec `DROP INDEX idx_client_ville;` pour bien voir la différence).",
+          "hint": "Pars de la colonne indexée : `commande.date_commande` (`idx_commande_date`). Il n'y a que quelques milliers de commandes en novembre ; pour chacune, la base retrouve le client par sa clé primaire et vérifie sa ville.",
+          "solution": "SELECT COUNT(*)\nFROM commande co\nJOIN client cl ON cl.id = co.client_id\nWHERE co.date_commande >= '2025-11-01' AND cl.ville = 'Brest';",
+          "ordered": false
+        }
+      ]
+    }
+  ]
+}

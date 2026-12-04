@@ -75,7 +75,10 @@ export function deriveMcd(schema: DbSchema): Mcd {
       const pkCols = t.columns.filter((c) => c.pk > 0).map((c) => c.name);
       const unique =
         t.indexes.some(
-          (i) => i.unique && i.columns.length === fk.columns.length && i.columns.every((c) => fk.columns.includes(c)),
+          (i) =>
+            i.unique &&
+            i.columns.length === fk.columns.length &&
+            i.columns.every((c) => fk.columns.includes(c)),
         ) ||
         (pkCols.length === fk.columns.length && pkCols.every((c) => fk.columns.includes(c)));
       const s = fk.columns.length === 1 ? stem(fk.columns[0]) : '';

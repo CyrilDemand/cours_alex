@@ -45,4 +45,10 @@ describe('slugify', () => {
   it('retire accents et ponctuation', () => {
     expect(slugify("L'octet : 8 bits !")).toBe('l-octet-8-bits');
   });
+
+  it('colore les blocs sql', () => {
+    const { html } = new MarkdownService().render('```sql\nSELECT nom FROM client;\n```');
+    expect(html).toContain('language-sql');
+    expect(html).toContain('<span class="hljs-keyword">SELECT</span>');
+  });
 });

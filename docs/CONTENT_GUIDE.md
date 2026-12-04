@@ -103,7 +103,7 @@ Tableaux GFM classiques ; ils défilent horizontalement sur mobile. Aligner les 
 
 ## Code
 
-Blocs avec langage : `bash`, `sh`, `c`, `java`, `python`, `json`, `asm` (x86), `text`.
+Blocs avec langage : `bash`, `sh`, `c`, `java`, `python`, `json`, `sql`, `asm` (x86), `text`.
 Utiliser `text` pour les dumps (`xxd`, `od`) et les calculs posés.
 
 ## Liens

@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "sql-wasm.{js,wasm}",
+                "input": "node_modules/sql.js/dist",
+                "output": "sqljs"
               }
             ],
             "styles": ["src/styles.scss"]
