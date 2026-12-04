@@ -30,3 +30,4 @@ Nouveau cours : l'ajouter dans `frontend/public/content/courses.json`, puis cré
 
 Syntaxe (encadrés, accordéons, tableaux…) : [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md).
 Conventions pour les agents IA et les humains : [AGENTS.md](AGENTS.md).
+Équipe d'agents Claude Code (orchestrateur, dev front, dev back, testeur, documentaliste) : `claude --agent orchestrateur`, voir [CLAUDE.md](CLAUDE.md).
