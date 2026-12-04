@@ -12,7 +12,16 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      # Le dépôt utilise le format SHA-256 : actions/checkout ne sait pas le récupérer.
+      - name: Checkout (dépôt SHA-256)
+        working-directory: ${{ github.workspace }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}"
+          git fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,7 +38,16 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      # Le dépôt utilise le format SHA-256 : actions/checkout ne sait pas le récupérer.
+      - name: Checkout (dépôt SHA-256)
+        working-directory: ${{ github.workspace }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}"
+          git fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
