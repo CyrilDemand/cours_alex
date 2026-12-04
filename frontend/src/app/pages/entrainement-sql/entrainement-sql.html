@@ -1,0 +1,316 @@
+<div class="sqlt-page training">
+  <header class="sqlt-head">
+    <div>
+      <h1>Entraînement SQL</h1>
+      <p class="lead">
+        Trois bases de plus en plus grosses, des exercices corrigés automatiquement. Les requêtes
+        s’exécutent dans ton navigateur : tu ne peux rien casser.
+      </p>
+    </div>
+  </header>
+
+  @if (data.isLoading()) {
+    <p class="muted">Chargement des exercices…</p>
+  } @else if (data.error()) {
+    <p class="sql-msg error">Impossible de charger les exercices (/sql/entrainement.json).</p>
+  }
+
+  @if (levels().length) {
+    <div class="level-picker" role="radiogroup" aria-label="Niveau">
+      @for (l of levels(); track l.id) {
+        <button
+          type="button"
+          role="radio"
+          class="level-card"
+          [attr.aria-checked]="l.id === level()?.id"
+          (click)="selectLevel(l.id)"
+        >
+          <span class="level-num">Niveau {{ l.id }}</span>
+          <span class="level-title">{{ l.title }}</span>
+          <span class="level-meta">
+            {{ l.exercises.length }} exercices
+            @if (l.simulatedRows) {
+              · gros volumes
+            }
+          </span>
+        </button>
+      }
+    </div>
+  }
+
+  @if (level(); as lvl) {
+    <section class="sqlt-card level-intro">
+      <div class="prose" [innerHTML]="levelHtml()"></div>
+      @if (lvl.simulatedRows) {
+        <p class="sql-msg warn">
+          <span class="sql-msg-icon" aria-hidden="true">⏱</span>
+          <span>
+            Ici, les tables sont énormes (volumes simulés). Une requête qui doit lire toute une
+            grosse table sans index est <strong>annulée au bout de {{ TIMEOUT_SECONDS }} s</strong>,
+            comme sur un vrai serveur. Regarde l’onglet « Plan d’exécution » et les index (badge
+            <span class="tag idx">IDX</span>).
+          </span>
+        </p>
+      }
+      <details class="schema-details" open>
+        <summary>Schéma de la base</summary>
+        @if (loading()) {
+          <p class="muted">Chargement de la base…</p>
+        } @else if (loadError(); as err) {
+          <p class="sql-msg error">{{ err }}</p>
+        } @else {
+          <app-db-diagram
+            [schema]="schema()"
+            mode="mld"
+            [subtitle]="subtitle()"
+            [storageKey]="'entrainement-sql:positions:' + lvl.id"
+          />
+        }
+      </details>
+    </section>
+
+    <div class="training-grid">
+      <nav class="sqlt-card ex-list" aria-label="Exercices">
+        <p class="sqlt-label">
+          Exercices
+          <span class="muted">{{ progress().done }} / {{ progress().total }} réussis</span>
+        </p>
+        <div class="ex-progress" aria-hidden="true">
+          <span
+            [style.width.%]="progress().total ? (100 * progress().done) / progress().total : 0"
+          ></span>
+        </div>
+        <ul>
+          <li>
+            <button
+              type="button"
+              [class.active]="selectedId() === null"
+              (click)="selectExercise(null)"
+            >
+              <span class="ex-check free" aria-hidden="true">✎</span>
+              Mode libre
+            </button>
+          </li>
+          @for (e of lvl.exercises; track e.id; let i = $index) {
+            <li>
+              <button
+                type="button"
+                [class.active]="selectedId() === e.id"
+                [class.done]="solved().has(e.id)"
+                (click)="selectExercise(e.id)"
+              >
+                <span class="ex-check" aria-hidden="true">{{
+                  solved().has(e.id) ? '✓' : i + 1
+                }}</span>
+                <span>{{ e.title }}</span>
+                @if (solved().has(e.id)) {
+                  <span class="sr-only">(réussi)</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+        <div class="ex-list-actions">
+          <button type="button" class="btn ghost small" (click)="resetDatabase()">
+            Réinitialiser la base
+          </button>
+          <button type="button" class="btn ghost small" (click)="resetProgress()">
+            Effacer la progression
+          </button>
+        </div>
+      </nav>
+
+      <section class="workspace" aria-label="Espace de travail">
+        <div class="sqlt-card">
+          @if (exercise(); as ex) {
+            <h2 class="ex-title">
+              {{ ex.title }}
+              @if (solved().has(ex.id)) {
+                <span class="tag ok">réussi</span>
+              }
+            </h2>
+            <div class="prose statement" [innerHTML]="statementHtml()"></div>
+          } @else {
+            <h2 class="ex-title">Mode libre</h2>
+            <p class="muted">Explore la base comme tu veux : SELECT, CREATE INDEX, UPDATE…</p>
+          }
+
+          <label class="sr-only" for="training-sql">Ta requête SQL</label>
+          <textarea
+            id="training-sql"
+            class="sql-editor"
+            spellcheck="false"
+            autocomplete="off"
+            rows="7"
+            wrap="off"
+            placeholder="Écris ta requête ici…"
+            [value]="sql()"
+            (input)="onInput($any($event.target).value)"
+            (keydown)="onEditorKey($event)"
+          ></textarea>
+          <div class="sqlt-row">
+            <button type="button" class="btn primary" [disabled]="loading()" (click)="run(false)">
+              ▶ Exécuter
+            </button>
+            @if (exercise()) {
+              <button type="button" class="btn" [disabled]="loading()" (click)="run(true)">
+                ✓ Vérifier
+              </button>
+              @if (exercise()!.hint) {
+                <button type="button" class="btn ghost" (click)="showHint.set(!showHint())">
+                  {{ showHint() ? 'Masquer l’indice' : 'Indice' }}
+                </button>
+              }
+            }
+            <span class="muted"><kbd>Ctrl</kbd> + <kbd>Entrée</kbd></span>
+          </div>
+
+          @if (showHint() && exercise()?.hint) {
+            <div class="callout callout-tip hint">
+              <p class="callout-title">Indice</p>
+              <div [innerHTML]="hintHtml()"></div>
+            </div>
+          }
+
+          @if (check(); as c) {
+            <div class="check" [class.ok]="c.ok" role="status">
+              <span class="check-icon" aria-hidden="true">{{ c.ok ? '✓' : '✕' }}</span>
+              <span>{{ c.message }}</span>
+              @if (c.ok) {
+                <button type="button" class="btn small" (click)="nextExercise()">
+                  Exercice suivant →
+                </button>
+              }
+            </div>
+          }
+
+          @if (exercise()) {
+            <details class="accordion solution">
+              <summary>Voir la solution</summary>
+              <div class="accordion-body" [innerHTML]="solutionHtml()"></div>
+            </details>
+          }
+        </div>
+
+        @if (outcome(); as out) {
+          <div class="sqlt-card" aria-live="polite">
+            <div class="sqlt-tabs inner" role="tablist">
+              <button
+                role="tab"
+                type="button"
+                [attr.aria-selected]="resultTab() === 'result'"
+                (click)="resultTab.set('result')"
+              >
+                Résultat
+              </button>
+              <button
+                role="tab"
+                type="button"
+                [attr.aria-selected]="resultTab() === 'plan'"
+                [disabled]="!plan()"
+                (click)="resultTab.set('plan')"
+              >
+                Plan d’exécution
+              </button>
+            </div>
+
+            @if (resultTab() === 'result') {
+              @if (blocked(); as b) {
+                <div class="timeout" role="alert">
+                  <div class="timeout-head">
+                    <span class="timeout-clock" aria-hidden="true">⏱</span>
+                    <strong>Requête annulée : délai dépassé</strong>
+                  </div>
+                  <div class="timeout-bar" aria-hidden="true">
+                    @for (k of [blockedRun()]; track k) {
+                      <span></span>
+                    }
+                  </div>
+                  <p>
+                    La base aurait dû lire environ
+                    <strong>{{ formatCount(b.verdict.rowsRead) }} lignes</strong> (≈
+                    {{ b.verdict.seconds.toFixed(0) }} s), alors que le délai maximum est de
+                    {{ TIMEOUT_SECONDS }} s.
+                  </p>
+                  <p>
+                    Table parcourue en entier : <code>{{ b.table }}</code> (≈
+                    {{ formatCount(b.rows) }} lignes).
+                  </p>
+                  <p>
+                    Index disponibles sur <code>{{ b.table }}</code> :
+                    @for (i of b.indexes; track i; let last = $last) {
+                      <code>{{ i }}</code>{{ last ? '.' : ', ' }}
+                    } @empty {
+                      aucun.
+                    }
+                  </p>
+                  <p class="timeout-tip">
+                    <strong>Piste :</strong> filtre sur une colonne indexée, ou crée un index sur la
+                    colonne de ton filtre.
+                    @if (b.suggestions.length) {
+                      Par exemple :
+                    }
+                  </p>
+                  @for (s of b.suggestions; track s) {
+                    <pre class="timeout-sugg"><code>{{ s }}</code></pre>
+                  }
+                </div>
+              }
+              @for (msg of infos(); track $index) {
+                <p class="sql-msg info">
+                  <span class="sql-msg-icon" aria-hidden="true">i</span><span>{{ msg }}</span>
+                </p>
+              }
+              <app-sql-result [results]="displayResults()" />
+              @if (out.error && !blocked()) {
+                <p class="sql-msg error">
+                  <span class="sql-msg-icon" aria-hidden="true">✕</span>
+                  <span>
+                    Erreur : {{ out.error.message }}
+                    @if (out.error.sql) {
+                      <br /><code>{{ out.error.sql }}</code>
+                    }
+                  </span>
+                </p>
+              }
+            } @else if (plan(); as p) {
+              <p class="muted small">
+                <code>EXPLAIN QUERY PLAN</code> montre comment SQLite va lire les tables :
+                <strong>SCAN</strong> = lecture de toute la table, <strong>SEARCH</strong> = accès
+                direct grâce à un index.
+              </p>
+              <pre class="plan-sql"><code>{{ p.sql }}</code></pre>
+              <ol class="plan">
+                @for (s of p.steps; track $index) {
+                  <li [style.margin-left.rem]="s.depth * 1.25" [class.slow]="s.slow">
+                    <code>{{ s.detail }}</code>
+                    @if (s.explanation) {
+                      <span class="plan-expl">{{ s.explanation }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+              @if (p.verdict; as v) {
+                <p class="sql-msg" [class.error]="!v.ok" [class.ok]="v.ok">
+                  <span class="sql-msg-icon" aria-hidden="true">{{ v.ok ? '✓' : '⏱' }}</span>
+                  <span>
+                    Estimation :
+                    @if (v.rowsRead === 0) {
+                      quelques lignes lues grâce aux index, moins de 0,1 s
+                    } @else {
+                      {{ formatCount(v.rowsRead) }} lignes lues, {{ duration(v.seconds) }}
+                    }
+                    @if (v.limitShortcut) {
+                      (le LIMIT arrête la lecture tôt)
+                    }
+                    — {{ v.ok ? 'acceptée' : 'annulée' }}.
+                  </span>
+                </p>
+              }
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

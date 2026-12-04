@@ -1,0 +1,207 @@
+<div class="dg">
+  <div class="dg-toolbar">
+    <span class="dg-hint">Astuce : déplace les boîtes à la souris.</span>
+    <div class="dg-zoom" role="group" aria-label="Zoom du diagramme">
+      <button type="button" (click)="setZoom(-0.2)" aria-label="Dézoomer">−</button>
+      <button type="button" (click)="zoom.set(null)" [class.active]="zoom() === null">
+        {{ zoom() === null ? 'Ajusté' : (zoom()! * 100).toFixed(0) + ' %' }}
+      </button>
+      <button type="button" (click)="setZoom(0.2)" aria-label="Zoomer">+</button>
+      <button type="button" (click)="resetLayout()" title="Revenir au placement automatique">
+        Réorganiser
+      </button>
+    </div>
+  </div>
+
+  <div class="dg-scroll" [hidden]="schema().tables.length === 0">
+    @let b = bounds();
+    <svg
+      class="dg-svg"
+      [class.fit]="zoom() === null"
+      [class.is-dragging]="dragging() !== null"
+      [style.min-width.px]="zoom() === null ? b.w * 0.8 : null"
+      [attr.viewBox]="'0 0 ' + b.w + ' ' + b.h"
+      [attr.width]="b.w * (zoom() ?? 1)"
+      [attr.height]="b.h * (zoom() ?? 1)"
+      role="img"
+      [attr.aria-label]="description()"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp()"
+      (pointercancel)="onPointerUp()"
+    >
+      <defs>
+        <marker
+          id="dg-arrow"
+          viewBox="0 0 10 10"
+          refX="0"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          markerUnits="userSpaceOnUse"
+          orient="auto"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" class="dg-arrowhead" />
+        </marker>
+      </defs>
+
+      @if (mode() === 'mld') {
+        @for (e of mldEdges(); track e.id) {
+          <path class="dg-edge" [attr.d]="e.d" marker-end="url(#dg-arrow)">
+            <title>{{ e.label }}</title>
+          </path>
+        }
+        @for (box of mld().boxes; track box.id) {
+          @let p = at(box.id);
+          <g
+            class="dg-node"
+            [class.dragging]="dragging() === box.id"
+            [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'"
+            (pointerdown)="onPointerDown($event, box.id)"
+          >
+            <rect class="dg-box" [attr.width]="box.width" [attr.height]="box.height" rx="8" />
+            <path
+              class="dg-head"
+              [attr.d]="
+                'M 0 8 a 8 8 0 0 1 8 -8 H ' +
+                (box.width - 8) +
+                ' a 8 8 0 0 1 8 8 V ' +
+                MLD_HEADER +
+                ' H 0 z'
+              "
+            />
+            <text class="dg-title" x="10" [attr.y]="MLD_HEADER / 2 + 5">{{ box.title }}</text>
+            <text
+              class="dg-sub"
+              [attr.x]="box.width - 10"
+              [attr.y]="MLD_HEADER / 2 + 4"
+              text-anchor="end"
+            >
+              {{ box.subtitle }}
+            </text>
+            @for (r of box.rows; track r.name; let i = $index) {
+              @let y = MLD_HEADER + i * MLD_ROW + 3;
+              @if (r.pk) {
+                <rect class="dg-badge pk" x="8" [attr.y]="y + 4" width="20" height="14" rx="3" />
+                <text class="dg-badge-t" x="18" [attr.y]="y + 14.5">PK</text>
+              }
+              @if (r.fk) {
+                <rect
+                  class="dg-badge fk"
+                  [attr.x]="r.pk ? 30 : 8"
+                  [attr.y]="y + 4"
+                  width="20"
+                  height="14"
+                  rx="3"
+                />
+                <text class="dg-badge-t" [attr.x]="r.pk ? 40 : 18" [attr.y]="y + 14.5">FK</text>
+              } @else if (r.indexed && !r.pk) {
+                <rect class="dg-badge idx" x="8" [attr.y]="y + 4" width="26" height="14" rx="3" />
+                <text class="dg-badge-t" x="21" [attr.y]="y + 14.5">IDX</text>
+              }
+              <text class="dg-col" [class.pk]="r.pk" x="56" [attr.y]="y + 15">{{ r.name }}</text>
+              <text class="dg-type" [attr.x]="box.width - 10" [attr.y]="y + 15" text-anchor="end">
+                {{ r.type }}
+              </text>
+            }
+          </g>
+        }
+      } @else {
+        @let m = mcdModel();
+        @for (l of mcdLines(); track l.id) {
+          <path class="dg-link" [attr.d]="l.d" />
+        }
+        @for (a of m.associations; track a.id) {
+          @let p = at(a.id);
+          <g
+            class="dg-node"
+            [class.dragging]="dragging() === a.id"
+            [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'"
+            (pointerdown)="onPointerDown($event, a.id)"
+          >
+            <ellipse
+              class="dg-assoc"
+              [attr.cx]="a.width / 2"
+              [attr.cy]="a.height / 2"
+              [attr.rx]="a.width / 2"
+              [attr.ry]="a.height / 2"
+            />
+            <text
+              class="dg-assoc-t"
+              [attr.x]="a.width / 2"
+              [attr.y]="a.attributes.length ? 24 : a.height / 2 + 5"
+              text-anchor="middle"
+            >
+              {{ a.name }}
+            </text>
+            @if (a.attributes.length) {
+              <line
+                class="dg-sep"
+                [attr.x1]="a.width * 0.18"
+                [attr.x2]="a.width * 0.82"
+                y1="31"
+                y2="31"
+              />
+              @for (attr of a.attributes; track attr; let i = $index) {
+                <text
+                  class="dg-attr"
+                  [attr.x]="a.width / 2"
+                  [attr.y]="46 + i * 18"
+                  text-anchor="middle"
+                >
+                  {{ attr }}
+                </text>
+              }
+            }
+          </g>
+        }
+        @for (e of m.entities; track e.id) {
+          @let p = at(e.id);
+          <g
+            class="dg-node"
+            [class.dragging]="dragging() === e.id"
+            [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'"
+            (pointerdown)="onPointerDown($event, e.id)"
+          >
+            <rect class="dg-box entity" [attr.width]="e.width" [attr.height]="e.height" rx="4" />
+            <line
+              class="dg-sep"
+              x1="0"
+              [attr.x2]="e.width"
+              [attr.y1]="MCD_HEADER"
+              [attr.y2]="MCD_HEADER"
+            />
+            <text
+              class="dg-title"
+              [attr.x]="e.width / 2"
+              [attr.y]="MCD_HEADER / 2 + 5"
+              text-anchor="middle"
+            >
+              {{ e.name }}
+            </text>
+            @for (attr of e.attributes; track attr.name; let i = $index) {
+              <text
+                class="dg-attr"
+                [class.ident]="attr.identifier"
+                x="12"
+                [attr.y]="MCD_HEADER + 18 + i * MCD_ROW"
+              >
+                {{ attr.name }}
+              </text>
+            }
+          </g>
+        }
+        @for (l of mcdLines(); track l.id) {
+          <text class="dg-card" [attr.x]="l.label.x" [attr.y]="l.label.y" text-anchor="middle">
+            {{ l.cardinality }}
+          </text>
+        }
+      }
+    </svg>
+  </div>
+
+  @if (schema().tables.length === 0) {
+    <p class="dg-empty">
+      Aucune table pour l’instant : crée ta première table pour voir le diagramme.
+    </p>
+  }
+</div>

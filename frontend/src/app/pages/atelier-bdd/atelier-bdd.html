@@ -1,0 +1,403 @@
+<div class="sqlt-page atelier">
+  <header class="sqlt-head">
+    <div>
+      <h1>Atelier BDD</h1>
+      <p class="lead">
+        Crée tes tables en SQL ou avec le formulaire : le <strong>MCD</strong> et le
+        <strong>schéma relationnel</strong> se dessinent en direct. Tout tourne dans ton navigateur
+        (SQLite), ta base est gardée sur cet ordinateur.
+      </p>
+    </div>
+    <div class="sqlt-actions">
+      <label class="sqlt-inline">
+        <span>Exemple</span>
+        <select
+          [value]="selectedExample()"
+          (change)="selectedExample.set($any($event.target).value)"
+          aria-label="Base d’exemple"
+        >
+          @for (ex of examples; track ex.id) {
+            <option [value]="ex.id">{{ ex.title }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        class="btn"
+        [disabled]="!ready()"
+        (click)="loadExample(selectedExample())"
+      >
+        Charger
+      </button>
+      <button type="button" class="btn ghost danger" [disabled]="!ready()" (click)="reset()">
+        Réinitialiser
+      </button>
+    </div>
+  </header>
+
+  @if (loadError(); as err) {
+    <p class="sql-msg error">{{ err }}</p>
+  }
+  @if (notice(); as n) {
+    <p class="sql-msg warn">{{ n }}</p>
+  }
+
+  <div class="atelier-grid">
+    <!-- Colonne de gauche : saisie -->
+    <section class="atelier-left" aria-label="Construire la base">
+      <div class="sqlt-tabs" role="tablist">
+        <button
+          role="tab"
+          type="button"
+          [attr.aria-selected]="leftTab() === 'sql'"
+          (click)="leftTab.set('sql')"
+        >
+          Éditeur SQL
+        </button>
+        <button
+          role="tab"
+          type="button"
+          [attr.aria-selected]="leftTab() === 'create'"
+          (click)="leftTab.set('create')"
+        >
+          Créer une table
+        </button>
+        <button
+          role="tab"
+          type="button"
+          [attr.aria-selected]="leftTab() === 'insert'"
+          (click)="leftTab.set('insert')"
+        >
+          Insérer
+        </button>
+      </div>
+
+      <div class="sqlt-card">
+        @switch (leftTab()) {
+          @case ('sql') {
+            <label class="sr-only" for="atelier-sql">Commandes SQL</label>
+            <textarea
+              id="atelier-sql"
+              class="sql-editor"
+              spellcheck="false"
+              autocomplete="off"
+              rows="12"
+              wrap="off"
+              [value]="sql()"
+              (input)="sql.set($any($event.target).value)"
+              (keydown)="onEditorKey($event)"
+            ></textarea>
+            <div class="sqlt-row">
+              <button type="button" class="btn primary" [disabled]="!ready()" (click)="runEditor()">
+                ▶ Exécuter
+              </button>
+              <span class="muted"><kbd>Ctrl</kbd> + <kbd>Entrée</kbd></span>
+            </div>
+          }
+          @case ('create') {
+            <label class="field">
+              <span>Nom de la table</span>
+              <input
+                type="text"
+                placeholder="ex. commande"
+                spellcheck="false"
+                [value]="newTable()"
+                (input)="newTable.set($any($event.target).value)"
+              />
+            </label>
+
+            <p class="sqlt-label">Colonnes</p>
+            <ol class="col-list">
+              @for (c of columns(); track $index; let i = $index) {
+                @let label = c.name || 'colonne ' + (i + 1);
+                <li class="col-card">
+                  <div class="col-main">
+                    <input
+                      type="text"
+                      spellcheck="false"
+                      placeholder="nom de la colonne"
+                      [attr.aria-label]="'Nom de la colonne ' + (i + 1)"
+                      [value]="c.name"
+                      (input)="updateColumn(i, { name: $any($event.target).value })"
+                    />
+                    <select
+                      [attr.aria-label]="'Type de la colonne ' + (i + 1)"
+                      [value]="c.type"
+                      (change)="updateColumn(i, { type: $any($event.target).value })"
+                    >
+                      @for (t of types; track t) {
+                        <option [value]="t">{{ t }}</option>
+                      }
+                      @if (!types.includes(c.type)) {
+                        <option [value]="c.type">{{ c.type }}</option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="icon-x"
+                      [attr.aria-label]="'Retirer la colonne ' + label"
+                      (click)="removeColumn(i)"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div class="col-opts">
+                    <label title="Clé primaire : identifie chaque ligne">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="'Clé primaire : ' + label"
+                        [checked]="c.pk"
+                        (change)="updateColumn(i, { pk: $any($event.target).checked })"
+                      />
+                      PK
+                    </label>
+                    <label title="Valeur obligatoire">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="'NOT NULL : ' + label"
+                        [checked]="c.notNull || c.pk"
+                        [disabled]="c.pk"
+                        (change)="updateColumn(i, { notNull: $any($event.target).checked })"
+                      />
+                      NOT NULL
+                    </label>
+                    <label title="Deux lignes ne peuvent pas avoir la même valeur">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="'UNIQUE : ' + label"
+                        [checked]="c.unique"
+                        (change)="updateColumn(i, { unique: $any($event.target).checked })"
+                      />
+                      UNIQUE
+                    </label>
+                    <label class="col-fk">
+                      <span>Clé étrangère →</span>
+                      <select
+                        [attr.aria-label]="'Clé étrangère de la colonne ' + (i + 1)"
+                        [value]="c.references"
+                        (change)="setReference(i, $any($event.target).value)"
+                      >
+                        <option value="">aucune</option>
+                        @for (r of referenceable(); track r) {
+                          <option [value]="r">{{ r }}</option>
+                        }
+                      </select>
+                    </label>
+                  </div>
+                </li>
+              }
+            </ol>
+            <button type="button" class="btn ghost small" (click)="addColumn()">
+              + Ajouter une colonne
+            </button>
+
+            <p class="sqlt-label">Commande SQL générée</p>
+            <div class="sql-preview" [innerHTML]="createHtml()"></div>
+            @if (createProblem(); as pb) {
+              <p class="muted">{{ pb }}</p>
+            }
+            <div class="sqlt-row">
+              <button
+                type="button"
+                class="btn primary"
+                [disabled]="!ready() || createProblem()"
+                (click)="createTable()"
+              >
+                ▶ Exécuter cette commande
+              </button>
+              <button type="button" class="btn ghost" (click)="copyToEditor(createPreview())">
+                Copier dans l’éditeur
+              </button>
+            </div>
+          }
+          @case ('insert') {
+            @if (insertInfo(); as t) {
+              <label class="field">
+                <span>Table</span>
+                <select [value]="t.name" (change)="selectInsertTable($any($event.target).value)">
+                  @for (x of schema().tables; track x.name) {
+                    <option [value]="x.name">{{ x.name }}</option>
+                  }
+                </select>
+              </label>
+              <div class="insert-grid">
+                @for (c of t.columns; track c.name) {
+                  @let ref = fkOf(t, c.name);
+                  <label class="field">
+                    <span>
+                      {{ c.name }} <small>{{ c.type }}</small>
+                      @if (c.pk) {
+                        <span class="tag pk">PK</span>
+                      }
+                      @if (ref) {
+                        <span class="tag fk">FK → {{ ref }}</span>
+                      }
+                      @if (c.notNull && !c.pk) {
+                        <span class="tag">obligatoire</span>
+                      }
+                    </span>
+                    <input
+                      type="text"
+                      spellcheck="false"
+                      [attr.list]="ref ? 'vals-' + c.name : null"
+                      [placeholder]="
+                        c.pk && c.type.toUpperCase() === 'INTEGER'
+                          ? 'vide = numéro automatique'
+                          : c.defaultValue !== null
+                            ? 'vide = ' + c.defaultValue + ' (valeur par défaut)'
+                            : c.notNull
+                              ? ''
+                              : 'vide = NULL'
+                      "
+                      [value]="insertValues()[c.name] ?? ''"
+                      (input)="setValue(c.name, $any($event.target).value)"
+                    />
+                    @if (ref) {
+                      <datalist [id]="'vals-' + c.name">
+                        @for (v of referencedValues(t, c.name); track v) {
+                          <option [value]="v"></option>
+                        }
+                      </datalist>
+                    }
+                  </label>
+                }
+              </div>
+              <p class="sqlt-label">Commande SQL générée</p>
+              <div class="sql-preview" [innerHTML]="insertHtml()"></div>
+              <div class="sqlt-row">
+                <button
+                  type="button"
+                  class="btn primary"
+                  [disabled]="!ready()"
+                  (click)="insertRow()"
+                >
+                  ▶ Insérer la ligne
+                </button>
+                <button type="button" class="btn ghost" (click)="copyToEditor(insertPreview())">
+                  Copier dans l’éditeur
+                </button>
+              </div>
+            } @else {
+              <p class="muted">Crée d’abord une table pour pouvoir y insérer des lignes.</p>
+            }
+          }
+        }
+      </div>
+
+      @if (outcome(); as out) {
+        <div class="sqlt-card result-card" aria-live="polite">
+          <p class="sqlt-label">{{ outcomeTitle() }}</p>
+          <app-sql-result [results]="out.results" />
+          @if (out.error; as err) {
+            <p class="sql-msg error">
+              <span class="sql-msg-icon" aria-hidden="true">✕</span>
+              <span>
+                Erreur : {{ err.message }}
+                @if (err.sql) {
+                  <br /><code>{{ err.sql }}</code>
+                }
+              </span>
+            </p>
+          }
+        </div>
+      }
+
+      <div class="sqlt-card">
+        <p class="sqlt-label">Tables de la base</p>
+        @if (schema().tables.length) {
+          <ul class="table-list">
+            @for (t of schema().tables; track t.name) {
+              <li>
+                <span class="table-list-name">
+                  {{ t.name }}
+                  <small>{{ t.rowCount }} ligne{{ t.rowCount > 1 ? 's' : '' }}</small>
+                </span>
+                <span class="table-list-actions">
+                  <button type="button" class="btn ghost small" (click)="viewTable(t)">Voir</button>
+                  <button
+                    type="button"
+                    class="btn ghost small"
+                    (click)="leftTab.set('insert'); selectInsertTable(t.name)"
+                  >
+                    Insérer
+                  </button>
+                  <button type="button" class="btn ghost small danger" (click)="dropTable(t)">
+                    Supprimer
+                  </button>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">
+            Aucune table. Exécute le code de l’éditeur, utilise le formulaire ou charge un exemple.
+          </p>
+        }
+      </div>
+    </section>
+
+    <!-- Colonne de droite : diagrammes -->
+    <section class="atelier-right" aria-label="Diagrammes">
+      <div class="sqlt-tabs" role="tablist">
+        <button
+          role="tab"
+          type="button"
+          [attr.aria-selected]="rightTab() === 'mcd'"
+          (click)="rightTab.set('mcd')"
+        >
+          MCD
+        </button>
+        <button
+          role="tab"
+          type="button"
+          [attr.aria-selected]="rightTab() === 'mld'"
+          (click)="rightTab.set('mld')"
+        >
+          Schéma relationnel
+        </button>
+      </div>
+      <div class="sqlt-card diagram-card">
+        @if (ready()) {
+          <app-db-diagram [schema]="schema()" [mode]="rightTab()" [storageKey]="POS_KEY" />
+        } @else if (!loadError()) {
+          <p class="muted">Chargement de SQLite…</p>
+        }
+
+        @if (rightTab() === 'mcd') {
+          <details class="sqlt-legend">
+            <summary>Lire le MCD</summary>
+            <ul>
+              <li>
+                <strong>Rectangle</strong> : une entité (un objet du monde réel). L’identifiant est
+                souligné.
+              </li>
+              <li><strong>Ellipse</strong> : une association entre entités.</li>
+              <li>
+                <strong>Cardinalités</strong> <code>min,max</code> écrites près de l’entité :
+                combien de fois une occurrence de l’entité participe à l’association.
+                <code>1,1</code> : exactement une fois ; <code>0,n</code> : de zéro à plusieurs
+                fois.
+              </li>
+              <li>
+                Le MCD est déduit de tes tables : une clé étrangère donne une association
+                <code>1,1 — 0,n</code>, une table dont la clé primaire est faite de deux clés
+                étrangères donne une association <code>0,n — 0,n</code>.
+              </li>
+            </ul>
+          </details>
+        } @else if (schema().tables.length) {
+          <p class="sqlt-label">Notation textuelle</p>
+          <ul class="mld-text">
+            @for (t of schema().tables; track t.name) {
+              <li [innerHTML]="notation(t)"></li>
+            }
+          </ul>
+          <p class="muted small">
+            Clé primaire <span class="pk">soulignée</span>, clé étrangère précédée de
+            <code>#</code>.
+          </p>
+        }
+      </div>
+    </section>
+  </div>
+</div>

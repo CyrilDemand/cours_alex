@@ -1,0 +1,61 @@
+@let sum = summary();
+@if (sum) {
+  <details class="sql-msg ok sql-summary">
+    <summary>
+      <span class="sql-msg-icon" aria-hidden="true">✓</span>
+      <span>{{ sum }}</span>
+    </summary>
+    <ul>
+      @for (r of visible(); track $index) {
+        @if (!r.isQuery) {
+          <li>
+            {{ message(r) }} <code>{{ short(r.sql) }}</code>
+          </li>
+        }
+      }
+    </ul>
+  </details>
+}
+@for (r of visible(); track $index) {
+  @if (r.isQuery) {
+    <div class="sql-res">
+      <p class="sql-res-meta">
+        {{ r.rowCount }} ligne{{ r.rowCount > 1 ? 's' : '' }}
+        @if (r.rowCount > r.rows.length) {
+          <span> — seules les {{ r.rows.length }} premières sont affichées</span>
+        }
+      </p>
+      @if (r.columns.length) {
+        <div class="table-wrap sql-res-table">
+          <table>
+            <thead>
+              <tr>
+                @for (c of r.columns; track $index) {
+                  <th>{{ c }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of r.rows; track $index) {
+                <tr>
+                  @for (v of row; track $index) {
+                    <td [class.null]="v === null" [class.num]="typeof v === 'number'">
+                      {{ formatCell(v) }}
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  } @else if (!sum) {
+    <p class="sql-msg ok">
+      <span class="sql-msg-icon" aria-hidden="true">✓</span>
+      <span
+        >{{ message(r) }} <code>{{ short(r.sql) }}</code></span
+      >
+    </p>
+  }
+}

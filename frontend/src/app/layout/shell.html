@@ -17,7 +17,17 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
       >Cours</a
     >
-    <a routerLink="/outils/convertisseur" routerLinkActive="active">Convertisseur</a>
+    <!-- Libellé court sur petit écran (le long reste le nom accessible) -->
+    <a routerLink="/outils/convertisseur" routerLinkActive="active" aria-label="Convertisseur"
+      ><span class="long">Convertisseur</span><span class="short" aria-hidden="true">Hexa</span></a
+    >
+    <a routerLink="/outils/atelier-bdd" routerLinkActive="active" aria-label="Atelier BDD"
+      ><span class="long">Atelier BDD</span><span class="short" aria-hidden="true">BDD</span></a
+    >
+    <a routerLink="/outils/entrainement-sql" routerLinkActive="active" aria-label="Entraînement SQL"
+      ><span class="long">Entraînement SQL</span
+      ><span class="short" aria-hidden="true">SQL</span></a
+    >
   </nav>
   <button
     class="icon-btn"

@@ -1,0 +1,116 @@
+{
+  "chapters": [
+    {
+      "id": "01-modeliser",
+      "title": "Modéliser les données",
+      "description": "Avant d'écrire du SQL : décider quelles tables créer et comment les relier.",
+      "lessons": [
+        {
+          "slug": "01-introduction",
+          "title": "Qu'est-ce qu'une base de données ?",
+          "summary": "Base, SGBD, table, ligne, colonne, clé primaire : le vocabulaire de base, sur une petite boutique en ligne.",
+          "minutes": 20,
+          "tags": ["sgbd", "table", "clé primaire", "sqlite"]
+        },
+        {
+          "slug": "02-mcd",
+          "title": "Le modèle conceptuel (MCD)",
+          "summary": "Entités, associations et cardinalités : dessiner les données avant de penser aux tables.",
+          "minutes": 30,
+          "tags": ["merise", "mcd", "entité", "association", "cardinalité"]
+        },
+        {
+          "slug": "03-mcd-vers-mld",
+          "title": "Du MCD au modèle relationnel (MLD)",
+          "summary": "Les règles de passage : clé étrangère pour un lien 1,n, table de liaison pour un lien n,n.",
+          "minutes": 30,
+          "tags": ["mld", "clé étrangère", "table de liaison", "merise"]
+        },
+        {
+          "slug": "04-normalisation",
+          "title": "La normalisation (1FN, 2FN, 3FN)",
+          "summary": "Repérer les données en double et découper une table mal conçue en tables propres.",
+          "minutes": 30,
+          "tags": ["normalisation", "1fn", "2fn", "3fn", "redondance"]
+        }
+      ]
+    },
+    {
+      "id": "02-sql",
+      "title": "Le langage SQL",
+      "description": "Créer les tables, les remplir, puis les interroger.",
+      "lessons": [
+        {
+          "slug": "01-create-table",
+          "title": "Créer des tables (CREATE TABLE)",
+          "summary": "Types de colonnes et contraintes : PRIMARY KEY, NOT NULL, UNIQUE, CHECK, DEFAULT, REFERENCES.",
+          "minutes": 25,
+          "tags": ["sql", "ddl", "create table", "contraintes"]
+        },
+        {
+          "slug": "02-insert-update-delete",
+          "title": "Ajouter, modifier, supprimer (INSERT, UPDATE, DELETE)",
+          "summary": "Faire vivre les données, et ne jamais oublier le WHERE.",
+          "minutes": 25,
+          "tags": ["sql", "insert", "update", "delete"]
+        },
+        {
+          "slug": "03-select",
+          "title": "Lire des données (SELECT, WHERE, ORDER BY)",
+          "summary": "Choisir les colonnes, filtrer les lignes, trier, et le piège du NULL.",
+          "minutes": 35,
+          "tags": ["sql", "select", "where", "order by", "null"]
+        },
+        {
+          "slug": "04-jointures",
+          "title": "Les jointures (JOIN, LEFT JOIN)",
+          "summary": "Recoller les tables grâce aux clés étrangères : INNER JOIN, LEFT JOIN, jointures multiples.",
+          "minutes": 35,
+          "tags": ["sql", "join", "left join", "jointure"]
+        },
+        {
+          "slug": "05-agregats",
+          "title": "Compter et regrouper (COUNT, SUM, GROUP BY, HAVING)",
+          "summary": "Calculer des totaux, des moyennes et des statistiques par groupe.",
+          "minutes": 35,
+          "tags": ["sql", "count", "sum", "group by", "having"]
+        },
+        {
+          "slug": "06-sous-requetes",
+          "title": "Les sous-requêtes",
+          "summary": "Une requête dans une requête : comparer à une moyenne, IN, NOT IN, EXISTS, WITH.",
+          "minutes": 30,
+          "tags": ["sql", "sous-requête", "in", "exists", "with"]
+        }
+      ]
+    },
+    {
+      "id": "03-aller-plus-loin",
+      "title": "Aller plus loin",
+      "description": "Ce qui se passe sous le capot : performance, fiabilité et sécurité.",
+      "lessons": [
+        {
+          "slug": "01-index",
+          "title": "Index et plan d'exécution",
+          "summary": "Pourquoi une requête est lente : SCAN contre SEARCH, et comment un index change tout.",
+          "minutes": 30,
+          "tags": ["index", "performance", "explain", "scan"]
+        },
+        {
+          "slug": "02-transactions",
+          "title": "Les transactions (ACID)",
+          "summary": "Tout ou rien : BEGIN, COMMIT, ROLLBACK, et les quatre garanties ACID.",
+          "minutes": 25,
+          "tags": ["transaction", "acid", "commit", "rollback"]
+        },
+        {
+          "slug": "03-injection-sql",
+          "title": "Injection SQL et requêtes préparées",
+          "summary": "La faille la plus connue du web, et comment la fermer en Java avec PreparedStatement.",
+          "minutes": 30,
+          "tags": ["sécurité", "injection", "jdbc", "java", "preparedstatement"]
+        }
+      ]
+    }
+  ]
+}

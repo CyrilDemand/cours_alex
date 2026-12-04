@@ -226,3 +226,288 @@ table {
 .accordion-body {
   padding: 0.25rem 1.1rem 0.5rem;
 }
+
+// QCM : :::quiz (interactivité dans core/quiz.ts)
+.quiz {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--exercise) 35%, var(--border));
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--exercise) 5%, var(--bg-elevated));
+}
+
+.quiz .quiz-title {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--exercise);
+}
+
+.quiz .quiz-list,
+.quiz .quiz-choices {
+  li + li {
+    margin-top: 0;
+  }
+}
+
+.quiz .quiz-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: quiz-q;
+}
+
+.quiz .quiz-q {
+  counter-increment: quiz-q;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+
+  &:first-child {
+    border-top: none;
+    padding-top: 0.25rem;
+  }
+}
+
+.quiz .quiz-question {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+
+  &::before {
+    content: counter(quiz-q) '. ';
+    color: var(--exercise);
+  }
+}
+
+.quiz .quiz-badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--exercise) 15%, transparent);
+  color: var(--exercise);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.quiz .quiz-choices {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: quiz-c;
+}
+
+.quiz .quiz-choice-item {
+  counter-increment: quiz-c;
+  margin: 0;
+}
+
+.quiz .quiz-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+
+  &:hover:not(:disabled):not(:has(:disabled)) {
+    border-color: var(--exercise);
+    background: var(--bg-hover);
+  }
+
+  &:focus-visible,
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--exercise);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &:has(:disabled) {
+    cursor: default;
+  }
+
+  input {
+    // La case native reste accessible (clavier, lecteur d'écran) mais c'est .quiz-mark qu'on voit.
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+}
+
+.quiz .quiz-label > :first-child {
+  margin-top: 0;
+}
+
+.quiz .quiz-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  &::before {
+    content: counter(quiz-c, upper-alpha);
+  }
+}
+
+.quiz label .quiz-mark {
+  border-radius: 0.35rem;
+}
+
+.quiz label:has(input:checked) .quiz-mark {
+  border-color: var(--exercise);
+  background: var(--exercise);
+  color: var(--bg);
+
+  &::before {
+    content: '✓';
+  }
+}
+
+// Après la réponse : la bonne réponse en vert, l'erreur choisie en rouge.
+.quiz .quiz-choice-item.is-correct .quiz-choice {
+  border-color: var(--tip);
+  background: color-mix(in srgb, var(--tip) 12%, var(--bg));
+
+  .quiz-mark {
+    border-color: var(--tip);
+    background: var(--tip);
+    color: var(--bg);
+
+    &::before {
+      content: '✓';
+    }
+  }
+}
+
+.quiz .quiz-choice-item.is-missed .quiz-choice {
+  border-style: dashed;
+  background: var(--bg);
+
+  .quiz-mark {
+    background: var(--bg);
+    color: var(--tip);
+  }
+
+  .quiz-label::after {
+    content: ' — oubliée';
+    color: var(--tip);
+    font-size: 0.85em;
+    font-weight: 600;
+  }
+}
+
+.quiz .quiz-choice-item.is-wrong .quiz-choice {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+
+  .quiz-mark {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: var(--bg);
+
+    &::before {
+      content: '✕';
+    }
+  }
+}
+
+.quiz .quiz-answered .quiz-choice-item:not(.is-correct):not(.is-wrong) .quiz-choice {
+  opacity: 0.65;
+}
+
+.quiz .quiz-validate,
+.quiz .quiz-reset {
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--exercise);
+  border-radius: 0.5rem;
+  background: var(--exercise);
+  color: var(--bg);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--exercise);
+    outline-offset: 2px;
+  }
+}
+
+.quiz .quiz-reset {
+  margin-top: 0;
+  background: transparent;
+  color: var(--exercise);
+}
+
+.quiz .quiz-feedback {
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.quiz .quiz-ok .quiz-feedback {
+  color: var(--tip);
+}
+
+.quiz .quiz-ko .quiz-feedback {
+  color: var(--danger);
+}
+
+.quiz .quiz-expl {
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  border-left: 3px solid var(--exercise);
+  border-radius: 0.4rem;
+  background: var(--bg);
+  font-size: 0.95rem;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.quiz .quiz-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.quiz .quiz-score {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-choice {
+    transition: none;
+  }
+}
