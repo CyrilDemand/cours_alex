@@ -1,0 +1,11 @@
+root:x:0:
+daemon:x:1:
+adm:x:4:etudiant
+sudo:x:27:etudiant
+www-data:x:33:
+users:x:100:
+nogroup:x:65534:
+etudiant:x:1000:
+alice:x:1001:
+bob:x:1002:
+projet:x:1100:alice,bob

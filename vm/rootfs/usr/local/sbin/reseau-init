@@ -1,0 +1,102 @@
+#!/bin/bash
+# Construit le petit réseau du labo avec des « namespaces » Linux :
+# chaque machine a ses propres interfaces, ports et processus.
+#
+#   labo 192.168.1.10 ─┐
+#   serveur 192.168.1.20 ─┤ switch (pont br0) ── routeur 192.168.1.254 / 10.0.0.254 ── distant 10.0.0.5
+#
+mkdir -p /run/machines
+
+# Crée une machine : nouveaux namespaces réseau, nom d'hôte, processus et montages.
+nouvelle_machine() {
+  local nom=$1
+  unshare -n -u -p -m -f --mount-proc /usr/local/sbin/machine-init "$nom" &
+  local parent=$! enfant=
+  for _ in $(seq 50); do
+    enfant=$(pgrep -P "$parent")
+    [ -n "$enfant" ] && break
+    sleep 0.1
+  done
+  echo "$enfant" > "/run/machines/$nom.pid"
+  # attendre que le nom d'hôte soit posé
+  for _ in $(seq 50); do
+    [ "$(nsenter -t "$enfant" -u hostname)" = "$nom" ] && break
+    sleep 0.1
+  done
+}
+pid() { cat "/run/machines/$1.pid"; }
+dans() { local m=$1; shift; nsenter -t "$(pid "$m")" -n -u -p -m -- "$@"; }
+
+for m in switch serveur routeur distant; do nouvelle_machine "$m"; done
+
+# Le switch : un pont (bridge) qui relie les câbles du réseau local
+dans switch ip link add br0 type bridge
+dans switch ip link set br0 up
+
+relier_au_switch() { # machine interface port-du-switch
+  local m=$1 ifname=$2 port=$3
+  ip link add "$port" type veth peer name "tmp-$m"
+  ip link set "$port" netns "$(pid switch)"
+  dans switch ip link set "$port" master br0
+  dans switch ip link set "$port" up
+  if [ "$m" = labo ]; then
+    ip link set "tmp-$m" name "$ifname"
+  else
+    ip link set "tmp-$m" netns "$(pid "$m")"
+    dans "$m" ip link set "tmp-$m" name "$ifname"
+  fi
+}
+relier_au_switch labo eth0 port1
+relier_au_switch serveur eth0 port2
+relier_au_switch routeur eth0 port3
+
+# Câble direct routeur <-> distant (un autre réseau : 10.0.0.0/24)
+ip link add tmp-r1 type veth peer name tmp-d0
+ip link set tmp-r1 netns "$(pid routeur)"
+ip link set tmp-d0 netns "$(pid distant)"
+dans routeur ip link set tmp-r1 name eth1
+dans distant ip link set tmp-d0 name eth0
+
+# Adresses MAC fixes : plus simple à lire dans les leçons
+ip link set eth0 address 02:00:00:00:01:10
+dans serveur ip link set eth0 address 02:00:00:00:01:20
+dans routeur ip link set eth0 address 02:00:00:00:01:fe
+dans routeur ip link set eth1 address 02:00:00:00:02:fe
+dans distant ip link set eth0 address 02:00:00:00:02:05
+
+# Adresses IP (v4 et v6) et routes
+ip addr add 192.168.1.10/24 dev eth0
+ip -6 addr add fd00:1::10/64 dev eth0 nodad
+ip link set eth0 up
+ip route add default via 192.168.1.254
+ip -6 route add default via fd00:1::fe
+
+dans serveur ip addr add 192.168.1.20/24 dev eth0
+dans serveur ip -6 addr add fd00:1::20/64 dev eth0 nodad
+dans serveur ip link set eth0 up
+dans serveur ip route add default via 192.168.1.254
+dans serveur ip -6 route add default via fd00:1::fe
+
+dans routeur ip addr add 192.168.1.254/24 dev eth0
+dans routeur ip addr add 10.0.0.254/24 dev eth1
+dans routeur ip -6 addr add fd00:1::fe/64 dev eth0 nodad
+dans routeur ip -6 addr add fd00:2::fe/64 dev eth1 nodad
+dans routeur ip link set eth0 up
+dans routeur ip link set eth1 up
+dans routeur sysctl -qw net.ipv4.ip_forward=1
+dans routeur sysctl -qw net.ipv6.conf.all.forwarding=1
+
+dans distant ip addr add 10.0.0.5/24 dev eth0
+dans distant ip -6 addr add fd00:2::5/64 dev eth0 nodad
+dans distant ip link set eth0 up
+dans distant ip route add default via 10.0.0.254
+dans distant ip -6 route add default via fd00:2::fe
+
+# Services
+dans serveur httpd -h /srv/www -p 80
+dans serveur dropbear -p 22
+dans serveur sh -c 'nc -lk -p 7 -e /bin/cat >/dev/null 2>&1 &'
+dans serveur dnsd -c /etc/dnsd.conf -d >/dev/null 2>&1
+dans distant httpd -h /srv/distant -p 8080
+dans distant dropbear -p 22
+dans routeur dropbear -p 22

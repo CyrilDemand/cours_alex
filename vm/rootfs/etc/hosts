@@ -1,0 +1,6 @@
+127.0.0.1	localhost
+::1		localhost
+192.168.1.10	labo
+192.168.1.20	serveur
+192.168.1.254	routeur
+10.0.0.5	distant

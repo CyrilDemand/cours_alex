@@ -1,0 +1,19 @@
+#!/bin/bash
+# Canal caché entre la page web et la VM (2e port série, /dev/ttyS1).
+# La page envoie : RUN <id> <script en base64>
+# L'agent répond : DONE <id> <code de sortie> <sortie en base64>
+exec 3<>/dev/ttyS1
+stty -F /dev/ttyS1 raw -echo 2>/dev/null
+echo "READY" >&3
+while IFS= read -r ligne <&3; do
+  ligne=${ligne%$'\r'}
+  set -- $ligne
+  [ "$1" = RUN ] || continue
+  id=$2
+  script=$(mktemp)
+  printf '%s' "$3" | base64 -d > "$script" 2>/dev/null
+  sortie=$(cd /root && timeout 20 bash "$script" 2>&1)
+  code=$?
+  rm -f "$script"
+  echo "DONE $id $code $(printf '%s' "$sortie" | base64 | tr -d '\n')" >&3
+done

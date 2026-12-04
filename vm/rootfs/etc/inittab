@@ -1,0 +1,5 @@
+::sysinit:/etc/init.d/rcS
+ttyS0::respawn:/bin/login -f etudiant
+::respawn:/usr/local/sbin/tp-agent
+::ctrlaltdel:/sbin/reboot
+::shutdown:/bin/umount -a -r

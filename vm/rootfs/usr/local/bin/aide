@@ -1,0 +1,12 @@
+#!/bin/sh
+cat <<'TXT'
+Labo Linux : un vrai Linux (noyau 6.8 + BusyBox + bash) qui tourne dans ton navigateur.
+Rien n'est envoyé sur un serveur : si tu casses tout, recharge la page.
+
+Utilisateurs : etudiant (toi, mot de passe etudiant, peut utiliser sudo)
+               alice / alice, bob / bob, root / root
+Réseau       : tape « machine » pour voir les 4 machines et s'y connecter.
+Commandes    : ls cd cat less grep sed awk sort uniq cut wc find chmod chown ps top kill
+               ip ss ping traceroute nc wget nslookup ssh scp iptables crontab vi ...
+               « commande --help » affiche l'aide d'une commande.
+TXT
