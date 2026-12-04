@@ -26,6 +26,11 @@
   --definition: #7c3aed;
   --example: #0d9488;
   --exercise: #db2777;
+  --labo: #0f766e;
+
+  // Terminal du labo Linux : sombre dans les deux thèmes.
+  --term-bg: #0b1120;
+  --term-fg: #e5e9f0;
 
   color-scheme: light;
 }
@@ -50,6 +55,7 @@
   --definition: #a78bfa;
   --example: #2dd4bf;
   --exercise: #f472b6;
+  --labo: #2dd4bf;
 
   color-scheme: dark;
 }
@@ -509,5 +515,216 @@ table {
 @media (prefers-reduced-motion: reduce) {
   .quiz-choice {
     transition: none;
+  }
+}
+
+// TP sur la VM Linux : :::labo (interactivité dans core/labo/labo-block.ts)
+// Les boutons .labo-btn servent aussi à la page /outils/labo-linux.
+.labo-btn {
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--labo);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--labo);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.labo-btn-primary {
+    background: var(--labo);
+    color: var(--bg);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: progress;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--labo);
+    outline-offset: 2px;
+  }
+}
+
+.labo-term {
+  height: 26rem;
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  background: var(--term-bg);
+  overflow: hidden;
+}
+
+.labo {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--labo) 40%, var(--border));
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--labo) 5%, var(--bg-elevated));
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.labo .labo-title {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--labo);
+}
+
+.labo .labo-badge {
+  display: inline-block;
+  margin-right: 0.3rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--labo);
+  color: var(--bg);
+  font-size: 0.75rem;
+  vertical-align: 0.1em;
+}
+
+.labo .labo-intro > :first-child {
+  margin-top: 0;
+}
+
+.labo .labo-steps {
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: labo-step;
+}
+
+.labo .labo-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+  counter-increment: labo-step;
+
+  &:first-child {
+    border-top: none;
+  }
+
+  + .labo-step {
+    margin-top: 0;
+  }
+}
+
+// La case : numéro de l'étape, puis ✓ / ✗ après la vérification.
+.labo .labo-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.05rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  &::before {
+    content: counter(labo-step);
+  }
+}
+
+.labo .labo-step.is-checking .labo-mark::before {
+  content: '…';
+}
+
+.labo .labo-step.is-ok .labo-mark {
+  border-color: var(--tip);
+  background: var(--tip);
+  color: var(--bg);
+
+  &::before {
+    content: '✓';
+  }
+}
+
+.labo .labo-step.is-ko .labo-mark {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg);
+
+  &::before {
+    content: '✗';
+  }
+}
+
+.labo .labo-progress progress {
+  width: 100%;
+  accent-color: var(--labo);
+}
+
+.labo .labo-host:not(:empty) {
+  margin: 0.75rem 0;
+}
+
+// Terminal masqué dans les blocs inactifs (il n'y en a qu'un par page).
+.labo:not([data-labo-active]) .labo-host {
+  display: none;
+}
+
+.labo .labo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+
+  [hidden] {
+    display: none;
+  }
+}
+
+.labo .labo-score {
+  margin-left: auto;
+  font-weight: 700;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.labo.is-done .labo-score {
+  color: var(--tip);
+}
+
+.labo .labo-status {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+
+  &:empty {
+    display: none;
+  }
+
+  &.is-error {
+    color: var(--danger);
+    white-space: pre-wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .labo {
+    padding-inline: 0.75rem;
+  }
+
+  .labo .labo-host .labo-term {
+    height: 60vh;
+    margin-inline: -0.5rem;
+    border-radius: 0;
   }
 }

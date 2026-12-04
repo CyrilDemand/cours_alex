@@ -13,6 +13,7 @@ import x86asm from 'highlight.js/lib/languages/x86asm';
 import { TocEntry } from './content.models';
 import { slugify } from './slugify';
 import { parseQuiz } from './quiz';
+import { parseLabo } from './labo/labo-parse';
 
 hljs.registerLanguage('bash', bash);
 hljs.registerLanguage('sh', bash);
@@ -51,6 +52,13 @@ interface ContainerToken extends Tokens.Generic {
   titleTokens: Tokens.Generic[];
   tokens: Tokens.Generic[];
   quiz?: QuizTokens[];
+  labo?: LaboTokens;
+}
+
+interface LaboTokens {
+  intro: Tokens.Generic[];
+  setup: string[];
+  steps: { tokens: Tokens.Generic[]; check: string }[];
 }
 
 interface QuizTokens {
@@ -124,12 +132,55 @@ function renderQuiz(
   );
 }
 
+let laboCount = 0;
+
+/**
+ * HTML d'un TP `:::labo` : setup et vérifications dans des data-*, l'interactivité (VM, terminal,
+ * correction) est dans core/labo/labo-block.ts.
+ */
+function renderLabo(
+  title: string,
+  labo: LaboTokens,
+  inline: (t: Tokens.Generic[]) => string,
+  block: (t: Tokens.Generic[]) => string,
+): string {
+  const id = `labo-${++laboCount}`;
+  const label = escapeHtml(decodeEntities(title.replace(/<[^>]+>/g, '')));
+  const verifiables = labo.steps.filter((s) => s.check).length;
+  const steps = labo.steps
+    .map(
+      (s) =>
+        `<li class="labo-step" data-labo-step data-check="${escapeHtml(s.check)}">` +
+        `<span class="labo-mark" aria-hidden="true"></span>` +
+        `<span class="labo-step-text">${inline(s.tokens)}</span>` +
+        `<span class="labo-step-status sr-only"></span></li>`,
+    )
+    .join('');
+  return (
+    `<section class="labo" id="${id}" data-labo data-setup="${escapeHtml(labo.setup.join('\n'))}" aria-label="${label}">` +
+    `<p class="labo-title"><span class="labo-badge">Labo Linux</span> <span class="labo-title-text">${title}</span></p>` +
+    (labo.intro.length ? `<div class="labo-intro">${block(labo.intro)}</div>` : '') +
+    (steps ? `<ol class="labo-steps">${steps}</ol>` : '') +
+    `<div class="labo-progress" data-labo-progress hidden><progress max="100" value="0" aria-label="Démarrage de la VM"></progress></div>` +
+    `<div class="labo-host" data-labo-host></div>` +
+    `<div class="labo-actions">` +
+    `<button type="button" class="labo-btn labo-btn-primary" data-labo-start>Démarrer le labo</button>` +
+    (verifiables
+      ? `<button type="button" class="labo-btn labo-btn-primary" data-labo-check hidden>Vérifier mes réponses</button>`
+      : '') +
+    `<button type="button" class="labo-btn" data-labo-reset hidden>Réinitialiser</button>` +
+    `<span class="labo-score" data-labo-score data-total="${verifiables}"></span></div>` +
+    `<p class="labo-status" data-labo-status role="status" aria-live="polite"></p></section>\n`
+  );
+}
+
 /**
  * Blocs conteneurs :
  *   :::note Titre optionnel      → encadré (note, info, tip, warning, danger, definition, example, exercise)
  *   :::details Titre             → accordéon repliable
  *   :::details-open Titre        → accordéon ouvert par défaut
  *   :::quiz Titre                → QCM interactif (syntaxe dans core/quiz.ts)
+ *   :::labo Titre                → TP sur la VM Linux (syntaxe dans core/labo/labo-parse.ts)
  * Pour imbriquer, utiliser plus de « : » sur le bloc extérieur (::::details … ::::).
  */
 const containerExtension: TokenizerAndRendererExtension = {
@@ -163,6 +214,18 @@ const containerExtension: TokenizerAndRendererExtension = {
       }));
       return token;
     }
+    if (token.kind === 'labo') {
+      const labo = parseLabo(match[4]);
+      token.labo = {
+        intro: labo.intro ? this.lexer.blockTokens(labo.intro, []) : [],
+        setup: labo.setup,
+        steps: labo.steps.map((st) => ({
+          tokens: this.lexer.inlineTokens(st.text),
+          check: st.check,
+        })),
+      };
+      return token;
+    }
     this.lexer.blockTokens(match[4], token.tokens);
     return token;
   },
@@ -173,6 +236,15 @@ const containerExtension: TokenizerAndRendererExtension = {
       return renderQuiz(
         title,
         t.quiz,
+        (x) => this.parser.parseInline(x),
+        (x) => this.parser.parse(x),
+      );
+    }
+    if (t.labo) {
+      const title = t.title ? this.parser.parseInline(t.titleTokens) : 'Travaux pratiques';
+      return renderLabo(
+        title,
+        t.labo,
         (x) => this.parser.parseInline(x),
         (x) => this.parser.parse(x),
       );

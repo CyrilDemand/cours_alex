@@ -39,6 +39,48 @@ describe('MarkdownService', () => {
     const { html } = md.render('```bash\necho "hi"\n```');
     expect(html).toContain('hljs language-bash');
   });
+
+  it('rend :::labo : étapes, vérifications et setup dans des data-*, sans toucher au sommaire', () => {
+    const { html, toc } = md.render(
+      [
+        '## Avant',
+        '',
+        ':::labo TP : les droits',
+        'Intro avec `code`.',
+        '',
+        '@setup mkdir -p /tmp/tp',
+        '@setup echo "a < b" > /tmp/tp/f',
+        '- [ ] Lance `ls | wc -l` | ls /tmp | grep -q tp',
+        '- [ ] Lis le fichier',
+        ':::',
+        '',
+        '## Après',
+      ].join('\n'),
+    );
+    expect(toc.map((t) => t.id)).toEqual(['avant', 'apres']);
+    expect(html).toContain('class="labo"');
+    expect(html).toContain('<span class="labo-title-text">TP : les droits</span>');
+    expect(html).toContain('<div class="labo-intro"><p>Intro avec <code>code</code>.</p>');
+    expect(html).toContain(
+      'data-setup="mkdir -p /tmp/tp\necho &quot;a &lt; b&quot; &gt; /tmp/tp/f"',
+    );
+    expect(html).toContain('data-check="ls /tmp | grep -q tp"');
+    expect(html).toContain('<code>ls | wc -l</code>');
+    expect(html).toContain('data-check=""');
+    expect(html).toContain('data-labo-start');
+    // Une seule étape vérifiable : le score est sur 1.
+    expect(html).toContain('data-total="1"');
+    expect(html).not.toContain('@setup');
+  });
+
+  it('relit les data-* du :::labo à l’identique (échappement)', () => {
+    const { html } = md.render(':::labo\n- [ ] X | [ "$(id -u)" = 0 ] && echo \'ok\' & true\n:::');
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    const step = div.querySelector<HTMLElement>('[data-labo-step]')!;
+    expect(step.dataset['check']).toBe('[ "$(id -u)" = 0 ] && echo \'ok\' & true');
+    expect(div.querySelector('.labo-title-text')?.textContent).toBe('Travaux pratiques');
+  });
 });
 
 describe('slugify', () => {

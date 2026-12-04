@@ -110,6 +110,56 @@ Un bloc `:::quiz` affiche un questionnaire interactif, corrigé dans la page (ri
 - Score en bas du bloc (« Score : 3 / 5 ») et bouton « Recommencer ». Le QCM n'apparaît pas dans le
   sommaire : mets-le sous un titre `## QCM` (avant `## Exercices`).
 
+## TP sur la VM Linux (`:::labo`)
+
+Un bloc `:::labo` est un TP corrigé automatiquement sur le **Labo Linux** : une vraie VM Linux qui
+tourne dans le navigateur (voir `vm/README.md` et la page `/outils/labo-linux`). Rien n'est
+téléchargé tant que l'élève n'a pas cliqué sur « Démarrer le labo » (environ 10 Mo).
+
+```markdown
+:::labo TP : un dossier privé
+Tu vas créer un dossier que seuls toi et ton groupe pouvez ouvrir.
+
+@setup rm -rf /home/etudiant/tp
+@setup printf 'un\ndeux\ntrois\n' > /home/etudiant/liste.txt
+- [ ] Crée le dossier `/home/etudiant/tp` | test -d /home/etudiant/tp
+- [ ] Donne-lui les droits `rwxr-x---` (750) | [ "$(stat -c %a /home/etudiant/tp)" = 750 ]
+- [ ] Écris dans `tp/compte.txt` le résultat de `wc -l < liste.txt | tr -d ' '` | [ "$(tr -d ' ' < /home/etudiant/tp/compte.txt)" = 3 ]
+- [ ] Vérifie que le web tourne sur `serveur` | dans serveur ss -tln | grep -q ':80 '
+:::
+```
+
+| Ligne | Rôle |
+|---|---|
+| `:::labo Titre` | début du bloc ; titre facultatif (« Travaux pratiques » par défaut) |
+| texte libre | introduction en Markdown (facultative, plusieurs paragraphes possibles) ; à mettre **avant** les étapes |
+| `@setup commande` | préparation, exécutée en root quand l'élève démarre le TP (0 à n lignes) |
+| `- [ ] Énoncé \| vérification` | une étape : énoncé en Markdown inline, puis la commande shell qui la vérifie |
+
+**Le séparateur** entre l'énoncé et la vérification est la **première** occurrence de ` | `
+(espace, barre, espace) qui n'est **pas dans du code inline** `` `…` `` de l'énoncé. Donc :
+
+- la commande de vérification peut contenir autant de pipes que tu veux (`dans serveur ss -tln | grep -q ':80 '`) ;
+- l'énoncé peut montrer un pipe, à condition qu'il soit entre backticks (`` `wc -l < liste.txt | tr -d ' '` ``) ;
+- un `|` sans espaces autour (`a|b`) n'est jamais un séparateur ;
+- une étape sans ` | ` est affichée mais pas vérifiée (elle ne compte pas dans le score).
+
+Comment ça s'exécute :
+
+- Les lignes `@setup` sont regroupées en un seul script bash, dans l'ordre, précédé de `set -e` : la
+  première commande qui échoue arrête la préparation (message d'erreur dans le bloc). Elles tournent
+  une fois par démarrage de la VM.
+- Chaque vérification est un script bash exécuté **en root**, dans `/root`, sur la machine `labo`
+  (délai maximal : 20 s). Code de sortie 0 = étape réussie ✓, sinon ✗. Mets des **chemins absolus**
+  (`/home/etudiant/…`) : l'élève travaille en tant que `etudiant`.
+- Pour vérifier sur une autre machine du réseau : `dans serveur <commande>` (ou `routeur`, `distant`).
+- « Vérifier mes réponses » coche chaque étape et affiche le score (« 3 / 4 étapes »).
+  « Réinitialiser » redémarre la VM de zéro et relance les `@setup`.
+- Si une page contient plusieurs blocs `:::labo`, ils partagent la même VM : le terminal se déplace
+  dans le bloc où l'élève a cliqué. La VM s'arrête quand on quitte la leçon.
+- Le bloc n'apparaît pas dans le sommaire : mets-le sous un titre `## TP` ou `## Exercices`.
+- Teste tes commandes avant de les publier : `node vm/essayer.mjs --agent 'ta vérification; echo $?'`.
+
 ## Imbrication
 
 Le bloc extérieur prend **plus de `:`** que le bloc intérieur :

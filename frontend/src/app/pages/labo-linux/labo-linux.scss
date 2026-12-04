@@ -1,0 +1,117 @@
+.page {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.lead {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.labo-panel {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--bg-elevated);
+}
+
+.labo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.labo-etat {
+  font-weight: 600;
+  color: var(--text-muted);
+
+  &.ok {
+    color: var(--tip);
+  }
+}
+
+.labo-barre {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  accent-color: var(--accent);
+}
+
+.labo-erreur {
+  color: var(--danger);
+}
+
+.term-zone {
+  position: relative;
+
+  &.vide {
+    min-height: 8rem;
+    border: 1px dashed var(--border);
+    border-radius: 0.5rem;
+  }
+}
+
+.term-hote ::ng-deep .labo-term {
+  height: min(70vh, 34rem);
+}
+
+.term-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.aide {
+  h2 {
+    margin-top: 2rem;
+  }
+}
+
+.schema {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--bg-code);
+  font: 0.9rem / 1.4 var(--font-mono);
+}
+
+.commandes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+
+  dd {
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .labo-panel {
+    margin-inline: -1rem;
+    padding: 0.5rem;
+    border-radius: 0;
+    border-inline: 0;
+  }
+
+  .term-hote ::ng-deep .labo-term {
+    height: 60vh;
+  }
+
+  .commandes {
+    grid-template-columns: 1fr;
+
+    dd {
+      margin-left: 1rem;
+    }
+  }
+}

@@ -36,6 +36,11 @@ export const routes: Routes = [
       import('./pages/entrainement-sql/entrainement-sql').then((m) => m.EntrainementSqlPage),
   },
   {
+    path: 'outils/labo-linux',
+    title: 'Labo Linux',
+    loadComponent: () => import('./pages/labo-linux/labo-linux').then((m) => m.LaboLinuxPage),
+  },
+  {
     path: '**',
     title: 'Page introuvable',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage),

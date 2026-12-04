@@ -51,7 +51,7 @@ while (!invite.test(texte())) {
 }
 for (const commande of args) {
   sortie = [];
-  vm.serial0_send(commande + '\n');
+  vm.serial_send_bytes(0, new TextEncoder().encode(commande + '\n'));
   const t = Date.now();
   while (!invite.test(propre(texte()).trimEnd() + ' ') && Date.now() - t < 20000) await pause(100);
   await pause(150);

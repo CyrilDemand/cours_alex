@@ -1,0 +1,134 @@
+@let etat = vm.etat();
+
+<div class="page">
+  <h1>Labo Linux</h1>
+  <p class="lead">
+    Un vrai Linux qui tourne dans ton navigateur : tu peux tout casser, rien ne sort de ton onglet.
+    Recharger la page (ou « Réinitialiser ») remet tout à zéro.
+  </p>
+
+  <section class="labo-panel" aria-label="Terminal de la VM">
+    <div class="labo-toolbar">
+      @if (etat === 'arretee' || etat === 'erreur') {
+        <button type="button" class="labo-btn labo-btn-primary" (click)="demarrer()">
+          Démarrer la VM
+        </button>
+        <span class="muted"
+          >Téléchargement d’environ 10 Mo, puis 5 à 10 secondes de démarrage.</span
+        >
+      } @else {
+        <span class="labo-etat" [class.ok]="etat === 'prete'">
+          @switch (etat) {
+            @case ('telechargement') {
+              Téléchargement… {{ pourcent() }} %
+            }
+            @case ('demarrage') {
+              Démarrage de Linux…
+            }
+            @case ('prete') {
+              ● VM prête
+            }
+          }
+        </span>
+        <button
+          type="button"
+          class="labo-btn"
+          [disabled]="enCours() || reinitialisation()"
+          (click)="reinitialiser()"
+        >
+          Réinitialiser
+        </button>
+      }
+    </div>
+
+    @if (enCours()) {
+      <progress
+        class="labo-barre"
+        max="100"
+        [value]="pourcent()"
+        aria-label="Démarrage de la VM"
+      ></progress>
+    }
+    @if (etat === 'erreur') {
+      <p class="labo-erreur" role="alert">Erreur : {{ vm.erreur() }}</p>
+    }
+
+    <div class="term-zone" [class.vide]="etat === 'arretee'">
+      <div #hote class="term-hote"></div>
+      @if (etat === 'arretee') {
+        <p class="term-placeholder">Le terminal apparaîtra ici.</p>
+      }
+    </div>
+  </section>
+
+  <section class="aide" aria-labelledby="aide-titre">
+    <h2 id="aide-titre">Aide</h2>
+
+    <h3>Le réseau du labo</h3>
+    <pre
+      class="schema"
+      aria-label="Schéma du réseau : labo et serveur sur un switch, relié au routeur, lui-même relié à distant"
+    >
+labo     192.168.1.10 ──┐
+                        ├── switch ── routeur ─────── distant
+serveur  192.168.1.20 ──┘   (br0)     192.168.1.254   10.0.0.5
+                                      10.0.0.254</pre>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Machine</th>
+            <th scope="col">Adresse IP</th>
+            <th scope="col">Rôle</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of machines; track m.nom) {
+            <tr>
+              <td>
+                <code>{{ m.nom }}</code>
+              </td>
+              <td>{{ m.ip }}</td>
+              <td>{{ m.role }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">
+      IPv6 aussi : <code>fd00:1::/64</code> (côté labo) et <code>fd00:2::/64</code>.
+    </p>
+
+    <h3>Utilisateurs</h3>
+    <ul>
+      @for (u of utilisateurs; track u.nom) {
+        <li>
+          <code>{{ u.nom }}</code>, mot de passe <code>{{ u.mdp }}</code>
+          @if (u.note) {
+            ({{ u.note }})
+          }
+        </li>
+      }
+    </ul>
+
+    <h3>Commandes utiles</h3>
+    <dl class="commandes">
+      <dt><code>aide</code></dt>
+      <dd>rappelle ce qu’il y a dans le labo.</dd>
+      <dt><code>machine</code></dt>
+      <dd>liste les machines du réseau.</dd>
+      <dt><code>machine serveur</code></dt>
+      <dd>
+        ouvre un shell sur la machine <code>serveur</code> (idem avec <code>routeur</code>,
+        <code>distant</code>).
+      </dd>
+      <dt><code>exit</code></dt>
+      <dd>quitte le shell de l’autre machine et revient sur <code>labo</code>.</dd>
+    </dl>
+    <p class="muted">
+      Des fichiers d’exemple t’attendent dans ton dossier personnel :
+      <code>access.log</code>, <code>ventes.csv</code>, <code>notes.txt</code>… Pour apprendre les
+      commandes, suis les <a routerLink="/">cours</a>.
+    </p>
+  </section>
+</div>
