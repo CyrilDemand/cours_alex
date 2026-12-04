@@ -2,6 +2,7 @@
 # Canal caché entre la page web et la VM (2e port série, /dev/ttyS1).
 # La page envoie : RUN <id> <script en base64>
 # L'agent répond : DONE <id> <code de sortie> <sortie en base64>
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root
 exec 3<>/dev/ttyS1
 stty -F /dev/ttyS1 raw -echo 2>/dev/null
 echo "READY" >&3
