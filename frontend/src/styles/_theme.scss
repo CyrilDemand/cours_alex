@@ -99,6 +99,8 @@ pre {
 
 :not(pre) > code {
   padding: 0.1em 0.35em;
+  // Les longues valeurs (empreintes, base64…) se coupent au lieu d'élargir la page sur mobile
+  overflow-wrap: anywhere;
   border-radius: 0.3rem;
   background: var(--bg-code);
   border: 1px solid var(--border);

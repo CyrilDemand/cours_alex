@@ -183,7 +183,11 @@ Address:	192.168.1.20:53
 
 Name:	www.lan
 Address: 192.168.1.20
+
+** server can't find www.lan: NOTIMP
 ```
+
+La dernière ligne concerne la question IPv6 (`AAAA`), que le petit serveur DNS du labo ne sait pas traiter : tu peux l'ignorer, ou taper `nslookup -type=a www.lan` (voir [la leçon DNS](/cours/reseaux/04-services-securite/01-dns)).
 
 Sur Internet, c'est pareil : tu achètes un nom de domaine, puis tu crées un enregistrement `A` (IPv4) ou `AAAA` (IPv6) vers l'IP de ton serveur. Souvent, plusieurs noms pointent vers la même IP, et c'est le `server_name` qui fait le tri.
 

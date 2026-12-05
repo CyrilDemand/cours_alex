@@ -13,10 +13,10 @@ Un **reverse proxy** (*mandataire inverse*) est un serveur qui reçoit les requ�
 :::
 
 ```text
-                       ┌──────────────── serveur ────────────────┐
- navigateur  ──HTTP──▶ │  nginx :80  ──HTTP──▶  application :3000 │
- 192.168.1.20 ◀─────── │  (proxy)    ◀───────   (127.0.0.1)       │
-                       └─────────────────────────────────────────┘
+                        ┌──────────── labo (192.168.1.10) ─────────┐
+ client       ──HTTP──▶ │  nginx :80  ──HTTP──▶  application :3000 │
+ (serveur,    ◀──────── │  (proxy)    ◀───────   (127.0.0.1)       │
+ 192.168.1.20)          └──────────────────────────────────────────┘
 ```
 
 Le mot **upstream** (« en amont ») désigne le serveur vers lequel le proxy transmet : ici, l'application.
@@ -137,7 +137,10 @@ Connecting to localhost (127.0.0.1:80)
   Accept-Ranges: bytes
   Last-Modified: Fri, 04 Dec 2026 23:34:31 GMT
   ETag: "6b134e07-97"
+…
 ```
+
+(Les dernières lignes, la barre de progression de `wget`, ne sont pas recopiées.)
 
 L'en-tête `Server` annonce nginx, mais le reste (taille, `ETag`, date de modification) vient de l'application : nginx a recopié sa réponse.
 

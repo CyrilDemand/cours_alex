@@ -107,7 +107,7 @@
       "id": "conteneurs",
       "title": "Virtualisation et Docker",
       "description": "Machines virtuelles et conteneurs : ce que fait vraiment Docker (namespaces, couches), les images, les Dockerfile et docker compose.",
-      "icon": "🐳",
+      "icon": "VM",
       "level": "Intermédiaire",
       "tags": [
         "docker",
@@ -120,7 +120,7 @@
       "id": "securite",
       "title": "Sécurité et cryptographie",
       "description": "Hachage, chiffrement symétrique et asymétrique, certificats et TLS, SSH, GnuPG, puis les attaques courantes et comment protéger un serveur.",
-      "icon": "🔒",
+      "icon": "TLS",
       "level": "Intermédiaire",
       "tags": [
         "crypto",

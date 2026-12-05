@@ -7,7 +7,7 @@ W=${W:-/tmp/vmbuild}            # dossier où les sources ont été compilées
 OUT=$ICI/../frontend/public/vm
 R=$(mktemp -d)
 
-mkdir -p "$R"/{bin,sbin,usr/bin,usr/sbin,dev,proc,sys,tmp,run,var/log,var/spool/cron/crontabs,mnt,srv}
+mkdir -p "$R"/{bin,sbin,usr/bin,usr/sbin,dev,proc,sys,tmp,run,var/log,var/spool/cron/crontabs,mnt,srv,root,opt/tp,etc/nginx/sites-enabled}
 cp -a "$ICI"/rootfs/. "$R"/
 install -m 755 "$W"/busybox-1.36.1/busybox "$R"/bin/busybox
 chroot "$R" /bin/busybox --install -s 2>/dev/null || (
