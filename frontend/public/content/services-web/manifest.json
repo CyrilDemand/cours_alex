@@ -1,0 +1,88 @@
+{
+  "chapters": [
+    {
+      "id": "01-serveur-web",
+      "title": "Le serveur web nginx",
+      "description": "Installer nginx, comprendre sa configuration, servir un site statique et héberger plusieurs sites sur une même machine.",
+      "lessons": [
+        {
+          "slug": "01-premier-serveur",
+          "title": "Un serveur web : démarrer nginx",
+          "summary": "Le rôle d'un serveur web, l'installation de nginx, sa configuration (nginx.conf, sites-available, sites-enabled), nginx -t, le rechargement et les journaux.",
+          "minutes": 30,
+          "tags": ["nginx", "serveur web", "configuration", "journaux", "labo"]
+        },
+        {
+          "slug": "02-site-statique",
+          "title": "Servir un site statique",
+          "summary": "root, index, les blocs location, try_files, les types MIME, interdire un dossier et personnaliser la page d'erreur 404.",
+          "minutes": 30,
+          "tags": ["nginx", "location", "try_files", "error_page", "labo"]
+        },
+        {
+          "slug": "03-hotes-virtuels",
+          "title": "Plusieurs sites sur un serveur : les hôtes virtuels",
+          "summary": "server_name et l'en-tête Host, le site par défaut, les noms dans /etc/hosts ou le DNS, et la même chose avec Apache.",
+          "minutes": 30,
+          "tags": ["nginx", "virtual host", "server_name", "apache", "labo"]
+        }
+      ]
+    },
+    {
+      "id": "02-reverse-proxy",
+      "title": "Reverse proxy, HTTPS et répartition de charge",
+      "description": "Placer nginx devant des applications, chiffrer en HTTPS, répartir la charge et survivre à la panne d'un serveur.",
+      "lessons": [
+        {
+          "slug": "01-reverse-proxy",
+          "title": "Le reverse proxy",
+          "summary": "Client, proxy, application : proxy_pass, les en-têtes Host et X-Forwarded-For, l'erreur 502, et plusieurs applications derrière un même nginx.",
+          "minutes": 35,
+          "tags": ["reverse proxy", "proxy_pass", "x-forwarded-for", "502", "labo"]
+        },
+        {
+          "slug": "02-https",
+          "title": "HTTPS sur le reverse proxy",
+          "summary": "Certificat, clé privée et autorité de certification, un certificat auto-signé avec openssl, listen 443 ssl et la redirection de HTTP vers HTTPS.",
+          "minutes": 35,
+          "tags": ["https", "tls", "certificat", "openssl", "labo"]
+        },
+        {
+          "slug": "03-repartition-charge",
+          "title": "Répartition de charge et redondance",
+          "summary": "upstream, round-robin, poids, serveur de secours, bascule quand un serveur tombe, montée en charge verticale et horizontale, HAProxy et Traefik.",
+          "minutes": 35,
+          "tags": ["upstream", "load balancing", "redondance", "haproxy", "traefik", "labo"]
+        },
+        {
+          "slug": "04-etude-de-cas",
+          "title": "Étude de cas : l'architecture de ce site",
+          "summary": "Le nginx.conf et le docker-compose.yml de cette plateforme : un nginx qui sert le front Angular et transmet /api à Spring Boot.",
+          "minutes": 20,
+          "tags": ["nginx", "docker compose", "spring boot", "angular", "architecture"]
+        }
+      ]
+    },
+    {
+      "id": "03-exploitation",
+      "title": "Exploiter un service web",
+      "description": "Surveiller un serveur en production, prévoir la panne, et mettre en ligne une nouvelle version sans risque.",
+      "lessons": [
+        {
+          "slug": "01-supervision",
+          "title": "Supervision et continuité de service",
+          "summary": "Métrologie et surveillance (SNMP, Munin, Nagios), stub_status de nginx, une sonde en bash, l'analyse des journaux, les sauvegardes et le PRA.",
+          "minutes": 30,
+          "tags": ["supervision", "nagios", "snmp", "stub_status", "sauvegarde", "pra", "labo"]
+        },
+        {
+          "slug": "02-deploiement",
+          "title": "Déployer avec un script bash",
+          "summary": "Un dossier par version, un lien symbolique pour basculer, une vérification après la mise en ligne et le retour arrière automatique.",
+          "minutes": 30,
+          "tags": ["déploiement", "bash", "rollback", "lien symbolique", "labo"]
+        }
+      ]
+    }
+  ]
+}

@@ -29,9 +29,9 @@
         {
           "slug": "04-chercher-liens-disques",
           "title": "Chercher, lier, monter",
-          "summary": "find pour chercher, les inodes, les liens physiques et symboliques, puis les partitions, le montage, df et du.",
-          "minutes": 30,
-          "tags": ["find", "inode", "ln", "lien symbolique", "mount", "df", "du", "partition"]
+          "summary": "find pour chercher, les inodes, les liens physiques et symboliques, puis partitionner, formater et monter un disque (fdisk, mkfs, mount), df et du.",
+          "minutes": 40,
+          "tags": ["find", "inode", "ln", "lien symbolique", "fdisk", "mkfs", "mount", "df", "du", "partition"]
         }
       ]
     },

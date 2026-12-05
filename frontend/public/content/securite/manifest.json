@@ -1,0 +1,109 @@
+{
+  "chapters": [
+    {
+      "id": "01-bases",
+      "title": "Les bases de la cryptographie",
+      "description": "Les objectifs de la sécurité, le hachage, les mots de passe, le chiffrement symétrique et asymétrique, la signature.",
+      "lessons": [
+        {
+          "slug": "01-introduction",
+          "title": "Pourquoi la sécurité ? Le vocabulaire",
+          "summary": "Confidentialité, intégrité, disponibilité, authentification ; menace, vulnérabilité, attaque ; un premier chiffre, celui de César.",
+          "minutes": 25,
+          "tags": ["cia", "dic", "menace", "vulnérabilité", "césar", "kerckhoffs", "base64"]
+        },
+        {
+          "slug": "02-hachage",
+          "title": "Le hachage : l'empreinte d'un fichier",
+          "summary": "md5sum, sha256sum et openssl dgst, les propriétés d'une fonction de hachage, l'effet avalanche, vérifier un téléchargement, et pourquoi MD5 est cassé.",
+          "minutes": 30,
+          "tags": ["hachage", "md5sum", "sha256sum", "openssl dgst", "collision", "intégrité", "hmac"]
+        },
+        {
+          "slug": "03-mots-de-passe",
+          "title": "Stocker et casser des mots de passe",
+          "summary": "Pourquoi on hache les mots de passe, le sel, le format $6$ de /etc/shadow, les attaques par dictionnaire et par force brute.",
+          "minutes": 30,
+          "tags": ["mot de passe", "sel", "shadow", "sha512crypt", "dictionnaire", "force brute", "openssl passwd"]
+        },
+        {
+          "slug": "04-chiffrement-symetrique",
+          "title": "Le chiffrement symétrique (AES)",
+          "summary": "Une seule clé pour chiffrer et déchiffrer : le XOR pour comprendre, AES avec openssl enc, la clé, l'IV, les modes ECB et CBC.",
+          "minutes": 35,
+          "tags": ["aes", "symétrique", "openssl enc", "xor", "iv", "pbkdf2", "ecb", "cbc"]
+        },
+        {
+          "slug": "05-chiffrement-asymetrique",
+          "title": "Chiffrement asymétrique et signature",
+          "summary": "Clé publique et clé privée avec RSA et Ed25519, chiffrer, signer, vérifier, l'échange de clés Diffie-Hellman et le chiffrement hybride.",
+          "minutes": 40,
+          "tags": ["rsa", "ed25519", "clé publique", "signature", "diffie-hellman", "openssl pkeyutl", "hybride"]
+        }
+      ]
+    },
+    {
+      "id": "02-protocoles",
+      "title": "Certificats et protocoles sécurisés",
+      "description": "Faire confiance à une clé publique : certificats et autorités, puis TLS (HTTPS), SSH et GnuPG.",
+      "lessons": [
+        {
+          "slug": "01-certificats",
+          "title": "Certificats X.509 et autorités de certification",
+          "summary": "À qui appartient cette clé publique ? Le certificat, la chaîne de confiance, et une autorité de certification créée dans le labo.",
+          "minutes": 35,
+          "tags": ["certificat", "x509", "autorité de certification", "ca", "csr", "openssl x509", "pki"]
+        },
+        {
+          "slug": "02-tls-https",
+          "title": "TLS et HTTPS",
+          "summary": "La poignée de main TLS en simplifié, openssl s_client, et un vrai serveur nginx en HTTPS avec le certificat de la CA du labo.",
+          "minutes": 40,
+          "tags": ["tls", "https", "ssl", "nginx", "s_client", "poignée de main", "sni"]
+        },
+        {
+          "slug": "03-ssh",
+          "title": "SSH en profondeur",
+          "summary": "Clés d'hôte et empreintes, known_hosts et l'homme du milieu, l'authentification par clé, et le durcissement d'un serveur SSH.",
+          "minutes": 35,
+          "tags": ["ssh", "empreinte", "known_hosts", "dropbear", "sshd_config", "durcissement"]
+        },
+        {
+          "slug": "04-gnupg",
+          "title": "GnuPG : chiffrer et signer ses fichiers et ses mails",
+          "summary": "OpenPGP et GnuPG, le trousseau de clés, chiffrer et signer avec gpg, la toile de confiance, et vérifier un logiciel téléchargé.",
+          "minutes": 25,
+          "tags": ["gnupg", "gpg", "pgp", "openpgp", "toile de confiance", "signature"]
+        }
+      ]
+    },
+    {
+      "id": "03-attaques-defense",
+      "title": "Attaques et défense",
+      "description": "Les attaques courantes, l'écoute du réseau avec tcpdump, et la sécurisation d'un serveur Linux.",
+      "lessons": [
+        {
+          "slug": "01-menaces-attaques",
+          "title": "Les attaques courantes",
+          "summary": "Force brute, hameçonnage, homme du milieu, injection, déni de service, logiciels malveillants, et un scan de ports dans le labo.",
+          "minutes": 35,
+          "tags": ["attaque", "force brute", "phishing", "mitm", "injection", "dos", "scan de ports", "pscan"]
+        },
+        {
+          "slug": "02-ecouter-reseau",
+          "title": "Écouter le réseau avec tcpdump",
+          "summary": "Capturer des paquets, lire un mot de passe envoyé en clair sur HTTP, et constater que SSH et TLS ne laissent rien voir.",
+          "minutes": 30,
+          "tags": ["tcpdump", "capture", "sniffing", "http", "pcap", "wireshark", "en clair"]
+        },
+        {
+          "slug": "03-securiser-serveur",
+          "title": "Sécuriser un serveur Linux",
+          "summary": "Mises à jour, comptes et sudo, SSH par clé, pare-feu, fail2ban, moindre privilège, journaux et sauvegardes.",
+          "minutes": 40,
+          "tags": ["durcissement", "mises à jour", "sudo", "pare-feu", "fail2ban", "moindre privilège", "journaux", "sauvegarde"]
+        }
+      ]
+    }
+  ]
+}

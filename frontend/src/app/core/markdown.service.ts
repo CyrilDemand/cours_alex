@@ -10,6 +10,11 @@ import plaintext from 'highlight.js/lib/languages/plaintext';
 import python from 'highlight.js/lib/languages/python';
 import sql from 'highlight.js/lib/languages/sql';
 import x86asm from 'highlight.js/lib/languages/x86asm';
+import dockerfile from 'highlight.js/lib/languages/dockerfile';
+import ini from 'highlight.js/lib/languages/ini';
+import nginx from 'highlight.js/lib/languages/nginx';
+import ruby from 'highlight.js/lib/languages/ruby';
+import yaml from 'highlight.js/lib/languages/yaml';
 import { TocEntry } from './content.models';
 import { slugify } from './slugify';
 import { parseQuiz } from './quiz';
@@ -27,6 +32,13 @@ hljs.registerLanguage('python', python);
 hljs.registerLanguage('sql', sql);
 hljs.registerLanguage('asm', x86asm);
 hljs.registerLanguage('x86asm', x86asm);
+hljs.registerLanguage('dockerfile', dockerfile);
+hljs.registerLanguage('ini', ini);
+hljs.registerLanguage('toml', ini);
+hljs.registerLanguage('nginx', nginx);
+hljs.registerLanguage('ruby', ruby);
+hljs.registerLanguage('yaml', yaml);
+hljs.registerLanguage('yml', yaml);
 
 export interface RenderedMarkdown {
   html: string;

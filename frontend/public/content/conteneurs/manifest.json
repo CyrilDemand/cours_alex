@@ -1,0 +1,109 @@
+{
+  "chapters": [
+    {
+      "id": "01-virtualisation",
+      "title": "Virtualisation et conteneurs",
+      "description": "Machines virtuelles, hyperviseurs, puis ce qu'est vraiment un conteneur sous Linux.",
+      "lessons": [
+        {
+          "slug": "01-machines-virtuelles",
+          "title": "Les machines virtuelles",
+          "summary": "Faire tourner un ordinateur dans un ordinateur : hyperviseurs de type 1 et 2, virtualisation matérielle et émulation (comme le Labo Linux de ce site).",
+          "minutes": 25,
+          "tags": ["virtualisation", "vm", "hyperviseur", "kvm", "virtualbox", "émulation", "v86", "labo"]
+        },
+        {
+          "slug": "02-conteneurs-linux",
+          "title": "Ce qu'est vraiment un conteneur",
+          "summary": "Pas de magie : un conteneur est un processus isolé par les namespaces, limité par les cgroups, sur un système de fichiers en couches. On en fabrique un à la main.",
+          "minutes": 40,
+          "tags": ["conteneur", "namespace", "cgroup", "overlayfs", "unshare", "couches", "labo"]
+        }
+      ]
+    },
+    {
+      "id": "02-docker",
+      "title": "Utiliser Docker",
+      "description": "Lancer, observer et arrêter des conteneurs, garder leurs données et les relier en réseau.",
+      "lessons": [
+        {
+          "slug": "01-premiers-conteneurs",
+          "title": "Images et conteneurs",
+          "summary": "Image, conteneur, registre ; docker run, ps, logs, exec, stop, rm et les options -d, -it, --name, -p, -e.",
+          "minutes": 35,
+          "tags": ["docker", "image", "conteneur", "registre", "docker run", "docker ps", "docker exec", "port"]
+        },
+        {
+          "slug": "02-volumes-reseaux",
+          "title": "Volumes et réseaux",
+          "summary": "Les données d'un conteneur disparaissent avec lui : volumes et bind mounts pour les garder, réseaux Docker pour que les conteneurs se parlent par leur nom, et les détails de -p et --env-file.",
+          "minutes": 30,
+          "tags": ["docker", "volume", "bind mount", "réseau", "bridge", "dns", "persistance", "docker network", "env-file"]
+        }
+      ]
+    },
+    {
+      "id": "03-images",
+      "title": "Construire ses images",
+      "description": "Écrire un Dockerfile, profiter du cache, faire des images légères avec le multi-stage.",
+      "lessons": [
+        {
+          "slug": "01-dockerfile",
+          "title": "Le Dockerfile",
+          "summary": "FROM, WORKDIR, COPY, RUN, ENV, EXPOSE, CMD et ENTRYPOINT ; docker build, le cache des couches, .dockerignore et le piège du PID 1.",
+          "minutes": 40,
+          "tags": ["dockerfile", "docker build", "cmd", "entrypoint", "cache", "couches", "dockerignore"]
+        },
+        {
+          "slug": "02-multi-stage",
+          "title": "Multi-stage, tags et registres",
+          "summary": "Compiler dans une image, exécuter dans une autre : le multi-stage avec Java, les Dockerfile de ce site, les tags et docker push.",
+          "minutes": 35,
+          "tags": ["multi-stage", "java", "spring boot", "tag", "registre", "docker push", "jre"]
+        }
+      ]
+    },
+    {
+      "id": "04-compose",
+      "title": "Docker Compose",
+      "description": "Décrire une application de plusieurs conteneurs dans un fichier, et la lancer d'une commande.",
+      "lessons": [
+        {
+          "slug": "01-compose-bases",
+          "title": "Premiers pas avec Compose",
+          "summary": "Un fichier compose.yaml pour trois services (web, api, base de données) : services, build, ports, volumes, environment, depends_on ; docker compose up, ps, logs, exec, down.",
+          "minutes": 40,
+          "tags": ["docker compose", "compose.yaml", "services", "depends_on", "volumes", "yaml"]
+        },
+        {
+          "slug": "02-compose-projet",
+          "title": "Compose en vrai : ce site et un reverse proxy",
+          "summary": "Le docker-compose.yml de ce site ligne à ligne : healthcheck, depends_on avec condition, variables et fichier .env, restart. Puis Traefik comme reverse proxy.",
+          "minutes": 35,
+          "tags": ["docker compose", "healthcheck", "env", "variables", "traefik", "reverse proxy", "restart"]
+        }
+      ]
+    },
+    {
+      "id": "05-aller-plus-loin",
+      "title": "Aller plus loin",
+      "description": "Les bonnes pratiques de production, l'infrastructure as code et l'orchestration.",
+      "lessons": [
+        {
+          "slug": "01-bonnes-pratiques",
+          "title": "Bonnes pratiques et sécurité",
+          "summary": "Images légères, utilisateur non-root, limites de ressources, secrets hors des images, lecture seule : ce qu'on vérifie avant de mettre un conteneur en production.",
+          "minutes": 30,
+          "tags": ["sécurité", "non-root", "secrets", "alpine", "limites", "cgroups", "bonnes pratiques"]
+        },
+        {
+          "slug": "02-iac-orchestration",
+          "title": "Vagrant, Terraform et Kubernetes",
+          "summary": "L'infrastructure as code : Vagrant pour les VM de développement, Terraform pour l'infrastructure, et Kubernetes pour orchestrer des conteneurs sur plusieurs machines.",
+          "minutes": 30,
+          "tags": ["vagrant", "terraform", "infrastructure as code", "iac", "kubernetes", "orchestration"]
+        }
+      ]
+    }
+  ]
+}
