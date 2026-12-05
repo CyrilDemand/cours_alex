@@ -32,6 +32,16 @@
                 "glob": "sql-wasm.{js,wasm}",
                 "input": "node_modules/sql.js/dist",
                 "output": "sqljs"
+              },
+              {
+                "glob": "{v86.wasm,libv86.mjs}",
+                "input": "node_modules/v86/build",
+                "output": "vm"
+              },
+              {
+                "glob": "xterm.css",
+                "input": "node_modules/@xterm/xterm/css",
+                "output": "vm"
               }
             ],
             "styles": ["src/styles.scss"]

@@ -1,0 +1,8 @@
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export TERM=xterm-256color
+export LANG=C.UTF-8
+export EDITOR=vi
+export PAGER=less
+[ -f /run/cols ] && stty cols "$(cat /run/cols)" rows "$(cat /run/rows)" 2>/dev/null
+[ -n "$BASH_VERSION" ] && [ -f /etc/bash.bashrc ] && . /etc/bash.bashrc
+[ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"

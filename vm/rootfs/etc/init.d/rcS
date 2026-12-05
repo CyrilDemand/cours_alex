@@ -1,0 +1,26 @@
+#!/bin/sh
+# Démarrage du labo : systèmes de fichiers, réseau virtuel, services.
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+mkdir -p /dev/pts /dev/shm /run /tmp /var/log /var/run /var/spool/cron/crontabs
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /run
+mount -t tmpfs tmpfs /dev/shm
+chmod 1777 /tmp
+mount --make-rshared / 2>/dev/null
+hostname labo
+ip link set lo up
+echo 1 > /proc/sys/kernel/printk
+# Taille du terminal transmise par la page web (labo.cols / labo.rows)
+for arg in $(cat /proc/cmdline); do
+  case "$arg" in
+    labo.cols=*) echo "${arg#labo.cols=}" > /run/cols ;;
+    labo.rows=*) echo "${arg#labo.rows=}" > /run/rows ;;
+    labo.date=*) date -s "@${arg#labo.date=}" >/dev/null 2>&1 ;;
+  esac
+done
+syslogd -O /var/log/messages
+crond -c /var/spool/cron/crontabs
+/usr/local/sbin/reseau-init > /var/log/reseau.log 2>&1
+dropbear -p 22

@@ -39,7 +39,7 @@
         </p>
       </div>
     } @else if (rendered(); as doc) {
-      <div class="prose" [innerHTML]="doc.html" (click)="onContentClick($event)"></div>
+      <div #prose class="prose" [innerHTML]="doc.html" (click)="onContentClick($event)"></div>
     }
 
     @if (r && (r.prev || r.next)) {

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Premier processus (PID 1) d'une machine du labo : pose le nom d'hôte puis attend.
+hostname "$1"
+ip link set lo up
+trap 'exit 0' TERM
+while :; do sleep 3600; done

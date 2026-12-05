@@ -1,0 +1,137 @@
+{
+  "chapters": [
+    {
+      "id": "01-prise-en-main",
+      "title": "Prendre en main le terminal",
+      "description": "Le shell, l'arborescence, les fichiers et les disques : les gestes de base sous Linux.",
+      "lessons": [
+        {
+          "slug": "01-terminal-shell",
+          "title": "Le terminal et le shell",
+          "summary": "L'invite, la forme d'une commande (options, arguments), l'aide, l'historique et la complétion avec Tab.",
+          "minutes": 25,
+          "tags": ["terminal", "shell", "bash", "commande", "historique", "labo"]
+        },
+        {
+          "slug": "02-arborescence",
+          "title": "L'arborescence des fichiers",
+          "summary": "La racine /, les dossiers importants (/home, /etc, /var, /tmp), les chemins absolus et relatifs, ., .. et ~.",
+          "minutes": 25,
+          "tags": ["arborescence", "chemin", "cd", "pwd", "fhs"]
+        },
+        {
+          "slug": "03-manipuler-fichiers",
+          "title": "Manipuler fichiers et dossiers",
+          "summary": "Créer, copier, déplacer, supprimer et lire des fichiers : mkdir, touch, cp, mv, rm, cat, less, head, tail.",
+          "minutes": 30,
+          "tags": ["ls", "cp", "mv", "rm", "mkdir", "cat", "less", "head", "tail", "jokers"]
+        },
+        {
+          "slug": "04-chercher-liens-disques",
+          "title": "Chercher, lier, monter",
+          "summary": "find pour chercher, les inodes, les liens physiques et symboliques, puis partitionner, formater et monter un disque (fdisk, mkfs, mount), df et du.",
+          "minutes": 40,
+          "tags": ["find", "inode", "ln", "lien symbolique", "fdisk", "mkfs", "mount", "df", "du", "partition"]
+        }
+      ]
+    },
+    {
+      "id": "02-utilisateurs-droits",
+      "title": "Utilisateurs et droits",
+      "description": "Qui a le droit de faire quoi : comptes, groupes, droits rwx et droits spéciaux.",
+      "lessons": [
+        {
+          "slug": "01-utilisateurs-groupes",
+          "title": "Utilisateurs et groupes",
+          "summary": "Les comptes et les groupes dans /etc/passwd, /etc/group et /etc/shadow ; root, su, sudo, adduser.",
+          "minutes": 25,
+          "tags": ["utilisateur", "groupe", "root", "sudo", "su", "passwd", "adduser", "id"]
+        },
+        {
+          "slug": "02-droits-rwx",
+          "title": "Les droits rwx et chmod",
+          "summary": "Lire les droits dans ls -l, les changer avec chmod (lettres ou octal), changer de propriétaire avec chown et chgrp.",
+          "minutes": 35,
+          "tags": ["droits", "permissions", "chmod", "chown", "chgrp", "octal", "rwx"]
+        },
+        {
+          "slug": "03-umask-droits-speciaux",
+          "title": "umask et droits spéciaux",
+          "summary": "Les droits par défaut (umask), puis setuid, setgid et sticky bit, avec sudo et /tmp comme exemples réels.",
+          "minutes": 25,
+          "tags": ["umask", "setuid", "setgid", "sticky bit", "droits"]
+        }
+      ]
+    },
+    {
+      "id": "03-processus-filtres",
+      "title": "Processus, flux et filtres",
+      "description": "Ce qui tourne sur la machine, et comment enchaîner des commandes pour traiter du texte.",
+      "lessons": [
+        {
+          "slug": "01-processus",
+          "title": "Les processus",
+          "summary": "PID, PPID, ps, top, pstree ; arrêter un processus avec kill et les signaux ; &, jobs, fg, bg et nohup.",
+          "minutes": 30,
+          "tags": ["processus", "pid", "ps", "top", "kill", "signal", "jobs", "nohup"]
+        },
+        {
+          "slug": "02-redirections-pipes",
+          "title": "Redirections et pipes",
+          "summary": "Entrée et sorties standard, >, >>, 2>, 2>&1, <, le pipe |, tee, /dev/null et les codes de retour avec && et ||.",
+          "minutes": 30,
+          "tags": ["redirection", "pipe", "stdout", "stderr", "tee", "code de retour"]
+        },
+        {
+          "slug": "03-filtres",
+          "title": "Les filtres de texte",
+          "summary": "grep, cut, sort, uniq, wc, tr, sed et awk sur un vrai journal web et un fichier CSV de ventes.",
+          "minutes": 35,
+          "tags": ["grep", "cut", "sort", "uniq", "wc", "tr", "sed", "awk", "csv"]
+        },
+        {
+          "slug": "04-expressions-regulieres",
+          "title": "Les expressions régulières",
+          "summary": "Décrire un motif de texte : ., *, +, ?, [], ^, $, groupes et classes, avec grep -E et sed -E.",
+          "minutes": 35,
+          "tags": ["regex", "expression régulière", "grep", "sed", "motif"]
+        }
+      ]
+    },
+    {
+      "id": "04-scripts-admin",
+      "title": "Scripts et administration",
+      "description": "Automatiser avec bash, planifier avec cron, administrer à distance avec SSH.",
+      "lessons": [
+        {
+          "slug": "01-scripts-bash",
+          "title": "Premiers scripts bash",
+          "summary": "Shebang, droit d'exécution, variables, arguments ($1, $#, $@), read, substitution de commande et code de sortie.",
+          "minutes": 30,
+          "tags": ["bash", "script", "shebang", "variable", "argument", "read", "exit"]
+        },
+        {
+          "slug": "02-conditions-boucles",
+          "title": "Conditions, boucles et fonctions",
+          "summary": "if et test, case, for, while, les fonctions, et un script complet qui analyse un journal.",
+          "minutes": 35,
+          "tags": ["bash", "if", "test", "for", "while", "case", "fonction"]
+        },
+        {
+          "slug": "03-cron-journaux",
+          "title": "Planifier avec cron, lire les journaux",
+          "summary": "La syntaxe crontab, crontab -e et -l ; les démons, syslog et /var/log ; systemctl et journalctl sur une vraie Debian.",
+          "minutes": 30,
+          "tags": ["cron", "crontab", "démon", "service", "syslog", "journal", "systemctl"]
+        },
+        {
+          "slug": "04-ssh",
+          "title": "Se connecter à distance avec SSH",
+          "summary": "Client et serveur SSH, ssh user@machine, les clés (ssh-keygen ou dropbearkey), authorized_keys et scp.",
+          "minutes": 30,
+          "tags": ["ssh", "scp", "clé publique", "authorized_keys", "dropbear", "distance"]
+        }
+      ]
+    }
+  ]
+}

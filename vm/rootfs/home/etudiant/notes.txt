@@ -1,0 +1,6 @@
+Liste de courses
+- pain
+- lait
+- café
+A faire : réviser les droits Linux (chmod, chown)
+A faire : finir le TP réseau

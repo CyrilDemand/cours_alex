@@ -1,0 +1,21 @@
+#!/bin/bash
+# machine NOM : ouvre un shell sur une autre machine du labo (comme si tu t'asseyais devant).
+# Sans argument : liste les machines.
+if [ -z "$1" ]; then
+  echo "Machines du labo :"
+  echo "  labo     192.168.1.10   (celle-ci, ton poste)"
+  echo "  serveur  192.168.1.20   web (80), ssh (22), echo (7), dns (53)"
+  echo "  routeur  192.168.1.254 / 10.0.0.254"
+  echo "  distant  10.0.0.5       web (8080), ssh (22)"
+  echo "  switch   (le switch qui relie le réseau local, interfaces port1..3)"
+  echo
+  echo "Usage : machine serveur    (puis « exit » pour revenir)"
+  exit 0
+fi
+f="/run/machines/$1.pid"
+if [ ! -f "$f" ]; then
+  echo "machine : « $1 » inconnue. Tape « machine » pour la liste." >&2
+  exit 1
+fi
+qui=${SUDO_USER:-$(id -un)}
+exec sudo nsenter -t "$(cat "$f")" -n -u -p -m -- su - "$qui"

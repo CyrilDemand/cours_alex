@@ -1,10 +1,22 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { MarkdownService } from '../../core/markdown.service';
 import { handleQuizClick } from '../../core/quiz';
+import { LaboVm } from '../../core/labo/labo-vm';
+import { afficherEtatLabo, handleLaboClick } from '../../core/labo/labo-block';
 
 /** Affiche une leçon : `/cours/:course/:chapter/:lesson` → `public/content/<course>/<chapter>/<lesson>.md`. */
 @Component({
@@ -23,6 +35,9 @@ export class LessonPage {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
+  /** VM Linux des blocs :::labo (démarrée seulement au clic sur « Démarrer le labo »). */
+  private readonly labo = inject(LaboVm);
+  private readonly prose = viewChild<ElementRef<HTMLElement>>('prose');
 
   protected readonly ref = computed(() => this.content.find(this.chapter(), this.lesson()));
 
@@ -43,6 +58,19 @@ export class LessonPage {
       if (ref)
         this.title.setTitle(`${ref.lesson.title} — ${this.content.course()?.title ?? 'Cours'}`);
     });
+    // Nouvelle leçon affichée : la VM de la leçon précédente (et son terminal) est arrêtée.
+    effect(() => {
+      this.rendered();
+      untracked(() => this.labo.arreter());
+    });
+    // Progression du démarrage de la VM dans le bloc :::labo actif.
+    effect(() => {
+      const etat = this.labo.etat();
+      const progression = this.labo.progression();
+      const el = this.prose()?.nativeElement;
+      if (el) afficherEtatLabo(el, etat, progression);
+    });
+    inject(DestroyRef).onDestroy(() => this.labo.arreter());
   }
 
   /**
@@ -52,6 +80,8 @@ export class LessonPage {
   protected onContentClick(event: MouseEvent): void {
     // QCM (:::quiz) : choix, Valider, Recommencer.
     if (handleQuizClick(event.target as Element)) return;
+    // TP sur la VM Linux (:::labo) : Démarrer, Vérifier, Réinitialiser.
+    if (handleLaboClick(event.target as Element, this.labo)) return;
     const link = (event.target as HTMLElement).closest('a');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || link.target) return;
     const href = link.getAttribute('href') ?? '';

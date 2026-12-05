@@ -1,0 +1,22 @@
+--- iproute2-6.1.0/ip/iplink.c	2022-12-14 17:42:22.000000000 +0000
++++ iproute2-6.1.0/ip/iplink.c	2026-12-04 22:11:05.486940743 +0000
+@@ -167,6 +167,19 @@
+ 		if (strcmp(l->id, id) == 0)
+ 			return l;
+ 
++	{
++		extern struct link_util veth_link_util, bridge_link_util, bridge_slave_link_util,
++			vlan_link_util, dummy_link_util;
++		struct link_util *statiques[] = { &veth_link_util, &bridge_link_util,
++			&bridge_slave_link_util, &vlan_link_util, &dummy_link_util };
++		for (unsigned i = 0; i < sizeof(statiques) / sizeof(statiques[0]); i++)
++			if (strcmp(statiques[i]->id, id) == 0) {
++				l = statiques[i];
++				l->next = linkutil_list;
++				linkutil_list = l;
++				return l;
++			}
++	}
+ 	snprintf(buf, sizeof(buf), "%s/link_%s.so", get_ip_lib_dir(), id);
+ 	dlh = dlopen(buf, RTLD_LAZY);
+ 	if (dlh == NULL) {

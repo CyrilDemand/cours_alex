@@ -34,6 +34,7 @@ Niveau : débutant. Expliquer chaque terme la première fois, partir d'exemples 
 ├── backend/                       Spring Boot 4 / Java 21 (API, optionnelle pour l'instant)
 │   ├── src/main/java/fr/cours/archi/
 │   └── Dockerfile
+├── vm/                            Labo Linux : VM x86 (v86) dans le navigateur, rootfs, build, essayer.mjs
 ├── docs/CONTENT_GUIDE.md          syntaxe Markdown du cours (encadrés, accordéons…)
 ├── .claude/agents/                équipe d'agents Claude Code (orchestrateur, dev-front, dev-back…)
 └── docker-compose.yml             backend + frontend (nginx) → port ${HTTP_PORT:-8080}
@@ -74,6 +75,7 @@ Règles de contenu :
 - **Vérifier chaque valeur** (conversion, octet, sortie de commande). Une erreur dans un cours d'archi est grave :
   recalculer, et quand c'est possible exécuter la commande Linux pour copier sa vraie sortie.
 - Liens internes en absolu : `/cours/architecture-ordinateurs/02-texte/01-ascii`, `/cours/java`, `/outils/convertisseur`.
+- Commandes Linux/réseau des leçons : les exécuter dans la VM du labo (`node vm/essayer.mjs 'cmd'`, voir vm/README.md) et tester chaque TP `:::labo` avant/après.
 - Code Java/Spring des leçons : le compiler et l'exécuter pour vérifier les sorties affichées en commentaire.
 - Faire des liens entre cours quand c'est pertinent (ex. types primitifs Java ↔ complément à deux).
 - Tutoiement, phrases courtes, un concept par section.
