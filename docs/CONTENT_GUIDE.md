@@ -160,6 +160,74 @@ Comment ça s'exécute :
 - Le bloc n'apparaît pas dans le sommaire : mets-le sous un titre `## TP` ou `## Exercices`.
 - Teste tes commandes avant de les publier : `node vm/essayer.mjs --agent 'ta vérification; echo $?'`.
 
+## Simulateur Kafka (`:::kafka`)
+
+Un bloc `:::kafka` intègre dans la leçon le simulateur de la page `/outils/simulateur-kafka` :
+producteur, partitions (cases numérotées par offset, une couleur par clé), consumer groups,
+brokers et journal des événements. Les étapes sont **vérifiées en direct** après chaque action de
+l'élève (pas de bouton « Vérifier ») et le score s'affiche (« 2 / 4 étapes »). Tout se passe dans
+le navigateur ; « Réinitialiser » remet le simulateur dans l'état de départ du bloc.
+
+```markdown
+:::kafka TP : la clé décide de la partition
+Texte d'intro en Markdown (facultatif, avant les étapes).
+
+@topic commandes 3
+@brokers 3
+@groupe facturation 0
+@groupe stock 0
+- [ ] Envoie 3 messages avec la clé `client-1` | cle client-1 >= 3
+- [ ] Vérifie qu'ils sont tous dans la même partition | cle-partitions client-1 == 1
+- [ ] Ajoute 2 consumers au groupe `facturation` | consumers facturation == 2
+- [ ] Fais tout lire au groupe | lag facturation == 0
+:::
+```
+
+| Ligne | Rôle |
+|---|---|
+| `:::kafka Titre` | début du bloc ; titre facultatif (« Simulateur » par défaut) |
+| texte libre | introduction en Markdown (facultative), **avant** les étapes |
+| `@topic <nom> <partitions>` | le topic (un seul par bloc ; défaut `commandes 3` ; 1 à 8 partitions) |
+| `@brokers <n>` | nombre de brokers, 1 à 5 (défaut 1) ; facteur de réplication = min(3, n) |
+| `@groupe <nom> <consumers>` | un consumer group créé au départ avec n consumers (0 à n lignes) |
+| `- [ ] Énoncé \| vérification` | une étape ; même règle de séparateur ` \| ` que `:::labo` |
+
+Une vérification s'écrit `<mesure> <op> <entier>`, avec `op` parmi `==`, `>=`, `<=`, `>`, `<` :
+
+| Mesure | Valeur |
+|---|---|
+| `messages` | messages écrits dans le topic |
+| `partition <i>` | messages dans la partition i |
+| `cle <k>` | messages de clé k |
+| `cle-partitions <k>` | nombre de partitions distinctes contenant la clé k |
+| `groupes` | nombre de consumer groups |
+| `consumers <g>` | consumers du groupe g |
+| `inactifs <g>` | consumers du groupe g sans aucune partition |
+| `lus <g>` | messages lus par g (somme des offsets commités) |
+| `lag <g>` | messages restant à lire par g (somme des lags) |
+| `rebalances <g>` | rééquilibrages du groupe g (les consumers de `@groupe` ne comptent pas) |
+| `brokers-actifs` | brokers en marche |
+| `leaders-changes` | élections de leader dues à un broker arrêté (ou relancé sur une partition hors ligne) |
+
+Une mesure inconnue ou une vérification mal écrite ne réussit jamais ; un groupe inconnu vaut 0.
+Une étape sans ` | ` est affichée mais ne compte pas dans le score.
+
+Comportement du simulateur (fidèle à Kafka, pour que les résultats coïncident avec un vrai cluster) :
+
+- **Avec clé** : partition = `toPositive(murmur2(utf8(clé))) % partitions`, le calcul du client
+  Java. Avec 3 partitions : `client-1` → 0, `client-2` → 1, `client-3` → 2.
+- **Sans clé** : tour de rôle simple sur les partitions qui ont un leader (le vrai client remplit
+  une partition par lot avant de changer : c'est dit dans l'aide du simulateur).
+- **Groupes** : stratégie *range* (partitions consécutives, les premiers consumers en reçoivent une
+  de plus) ; consumers en trop inactifs ; chaque ajout ou retrait = un rééquilibrage. « Lire » : chaque
+  consumer lit (et commite) un message ; « Tout lire » vide le lag du groupe. Deux groupes lisent
+  les mêmes messages indépendamment.
+- **Brokers** : réplicas de la partition p = brokers p+1, p+2, p+3 (modulo n), le premier est leader.
+  Arrêter un broker le retire des ISR ; s'il était leader, le premier réplica restant dans l'ISR
+  devient leader. Sans réplica synchronisé, la partition est hors ligne (ni écriture ni lecture).
+  Relancer un broker le remet dans l'ISR, sans lui rendre le rôle de leader.
+- Le bloc n'apparaît pas dans le sommaire : mets-le sous un titre `## TP` ou `## Exercices`.
+
 ## Imbrication
 
 Le bloc extérieur prend **plus de `:`** que le bloc intérieur :

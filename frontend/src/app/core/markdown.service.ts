@@ -19,6 +19,8 @@ import { TocEntry } from './content.models';
 import { slugify } from './slugify';
 import { parseQuiz } from './quiz';
 import { parseLabo } from './labo/labo-parse';
+import { parseKafka } from './kafka/kafka-parse';
+import { KafkaConfig } from './kafka/kafka-sim';
 
 hljs.registerLanguage('bash', bash);
 hljs.registerLanguage('sh', bash);
@@ -65,6 +67,13 @@ interface ContainerToken extends Tokens.Generic {
   tokens: Tokens.Generic[];
   quiz?: QuizTokens[];
   labo?: LaboTokens;
+  kafka?: KafkaTokens;
+}
+
+interface KafkaTokens {
+  intro: Tokens.Generic[];
+  config: KafkaConfig;
+  steps: { tokens: Tokens.Generic[]; check: string }[];
 }
 
 interface LaboTokens {
@@ -186,6 +195,42 @@ function renderLabo(
   );
 }
 
+let kafkaCount = 0;
+
+/**
+ * HTML d'un bloc `:::kafka` : configuration et vérifications dans des data-*. Le simulateur
+ * (composant Angular) est monté dans [data-kafka-host] par core/kafka/kafka-block.ts.
+ */
+function renderKafka(
+  title: string,
+  kafka: KafkaTokens,
+  inline: (t: Tokens.Generic[]) => string,
+  block: (t: Tokens.Generic[]) => string,
+): string {
+  const id = `kafka-${++kafkaCount}`;
+  const label = escapeHtml(decodeEntities(title.replace(/<[^>]+>/g, '')));
+  const total = kafka.steps.filter((s) => s.check).length;
+  const steps = kafka.steps
+    .map(
+      (s) =>
+        `<li class="labo-step" data-kafka-step data-check="${escapeHtml(s.check)}">` +
+        `<span class="labo-mark" aria-hidden="true"></span>` +
+        `<span class="labo-step-text">${inline(s.tokens)}</span>` +
+        `<span class="labo-step-status sr-only"></span></li>`,
+    )
+    .join('');
+  return (
+    `<section class="labo kafka" id="${id}" data-kafka data-config="${escapeHtml(JSON.stringify(kafka.config))}" aria-label="${label}">` +
+    `<p class="labo-title"><span class="labo-badge">Simulateur Kafka</span> <span class="labo-title-text">${title}</span></p>` +
+    (kafka.intro.length ? `<div class="labo-intro">${block(kafka.intro)}</div>` : '') +
+    (steps ? `<ol class="labo-steps">${steps}</ol>` : '') +
+    (total
+      ? `<div class="kafka-actions"><span class="labo-score" data-kafka-score role="status" aria-live="polite">0 / ${total} étape${total > 1 ? 's' : ''}</span></div>`
+      : '') +
+    `<div class="kafka-host" data-kafka-host><p class="muted">Chargement du simulateur…</p></div></section>\n`
+  );
+}
+
 /**
  * Blocs conteneurs :
  *   :::note Titre optionnel      → encadré (note, info, tip, warning, danger, definition, example, exercise)
@@ -193,6 +238,7 @@ function renderLabo(
  *   :::details-open Titre        → accordéon ouvert par défaut
  *   :::quiz Titre                → QCM interactif (syntaxe dans core/quiz.ts)
  *   :::labo Titre                → TP sur la VM Linux (syntaxe dans core/labo/labo-parse.ts)
+ *   :::kafka Titre               → simulateur Kafka + étapes (syntaxe dans core/kafka/kafka-parse.ts)
  * Pour imbriquer, utiliser plus de « : » sur le bloc extérieur (::::details … ::::).
  */
 const containerExtension: TokenizerAndRendererExtension = {
@@ -238,6 +284,18 @@ const containerExtension: TokenizerAndRendererExtension = {
       };
       return token;
     }
+    if (token.kind === 'kafka') {
+      const kafka = parseKafka(match[4]);
+      token.kafka = {
+        intro: kafka.intro ? this.lexer.blockTokens(kafka.intro, []) : [],
+        config: kafka.config,
+        steps: kafka.steps.map((st) => ({
+          tokens: this.lexer.inlineTokens(st.text),
+          check: st.check,
+        })),
+      };
+      return token;
+    }
     this.lexer.blockTokens(match[4], token.tokens);
     return token;
   },
@@ -257,6 +315,15 @@ const containerExtension: TokenizerAndRendererExtension = {
       return renderLabo(
         title,
         t.labo,
+        (x) => this.parser.parseInline(x),
+        (x) => this.parser.parse(x),
+      );
+    }
+    if (t.kafka) {
+      const title = t.title ? this.parser.parseInline(t.titleTokens) : 'Simulateur';
+      return renderKafka(
+        title,
+        t.kafka,
         (x) => this.parser.parseInline(x),
         (x) => this.parser.parse(x),
       );

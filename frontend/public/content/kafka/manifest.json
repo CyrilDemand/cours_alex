@@ -1,0 +1,102 @@
+{
+  "chapters": [
+    {
+      "id": "01-fondamentaux",
+      "title": "Les fondamentaux",
+      "description": "Pourquoi des événements, et comment Kafka les range : topics, partitions, offsets, brokers et réplication.",
+      "lessons": [
+        {
+          "slug": "01-pourquoi-kafka",
+          "title": "Pourquoi Kafka ?",
+          "summary": "Une boutique dont les services s'appellent tous entre eux, puis la même avec un journal d'événements partagé : producer, consumer, topic, broker.",
+          "minutes": 20,
+          "tags": ["kafka", "événement", "asynchrone", "couplage", "producer", "consumer", "simulateur"]
+        },
+        {
+          "slug": "02-topics-partitions-offsets",
+          "title": "Topics, partitions et offsets",
+          "summary": "Un topic est un journal découpé en partitions ; chaque message y a un offset. La clé décide de la partition, donc de l'ordre.",
+          "minutes": 30,
+          "tags": ["topic", "partition", "offset", "clé", "ordre", "murmur2", "simulateur"]
+        },
+        {
+          "slug": "03-brokers-replication",
+          "title": "Brokers et réplication",
+          "summary": "Un cluster de brokers, des copies de chaque partition, un leader et des followers, les ISR, et ce qui se passe quand un broker tombe. KRaft remplace ZooKeeper.",
+          "minutes": 30,
+          "tags": ["broker", "cluster", "réplication", "leader", "isr", "kraft", "zookeeper", "simulateur"]
+        }
+      ]
+    },
+    {
+      "id": "02-produire-consommer",
+      "title": "Produire et consommer",
+      "description": "Les réglages du producer, les consumer groups, les garanties de livraison et la durée de vie des messages.",
+      "lessons": [
+        {
+          "slug": "01-producers",
+          "title": "Les producers",
+          "summary": "Clé, valeur, sérialisation, choix de la partition, lots, acks et producer idempotent.",
+          "minutes": 30,
+          "tags": ["producer", "sérialisation", "partitionneur", "acks", "batch", "linger.ms", "idempotence", "simulateur"]
+        },
+        {
+          "slug": "02-consumer-groups",
+          "title": "Consumers et consumer groups",
+          "summary": "Lire en boucle avec poll, se partager les partitions dans un groupe, rééquilibrage, offsets commités et lag.",
+          "minutes": 35,
+          "tags": ["consumer", "consumer group", "rééquilibrage", "rebalance", "commit", "lag", "simulateur"]
+        },
+        {
+          "slug": "03-garanties-livraison",
+          "title": "Les garanties de livraison",
+          "summary": "Au plus une fois, au moins une fois, exactement une fois : d'où viennent les pertes et les doublons, et comment écrire un consumer idempotent.",
+          "minutes": 30,
+          "tags": ["at-most-once", "at-least-once", "exactly-once", "min.insync.replicas", "idempotence", "transactions"]
+        },
+        {
+          "slug": "04-retention-compaction",
+          "title": "Rétention et compaction",
+          "summary": "Combien de temps Kafka garde les messages : rétention par durée ou par taille, segments, et topics compactés qui ne gardent que la dernière valeur de chaque clé.",
+          "minutes": 25,
+          "tags": ["rétention", "retention.ms", "segment", "compaction", "cleanup.policy", "tombstone"]
+        }
+      ]
+    },
+    {
+      "id": "03-kafka-en-pratique",
+      "title": "Kafka en pratique",
+      "description": "Sur ton PC : Kafka dans Docker, les outils en ligne de commande, puis une boutique en Spring Boot avec gestion d'erreurs.",
+      "lessons": [
+        {
+          "slug": "01-installer-kafka",
+          "title": "Installer Kafka avec Docker",
+          "summary": "Un Kafka et kafka-ui avec docker compose, puis les commandes kafka-topics, kafka-console-producer, kafka-console-consumer et kafka-consumer-groups.",
+          "minutes": 45,
+          "tags": ["docker compose", "kraft", "kafka-ui", "kafka-topics.sh", "kafka-console-producer.sh", "kafka-console-consumer.sh", "kafka-consumer-groups.sh", "tp"]
+        },
+        {
+          "slug": "02-spring-kafka",
+          "title": "Spring Kafka : produire et consommer",
+          "summary": "Une API Spring Boot qui publie des commandes en JSON avec KafkaTemplate, et deux services qui les lisent avec @KafkaListener.",
+          "minutes": 50,
+          "tags": ["spring boot", "spring kafka", "KafkaTemplate", "@KafkaListener", "json", "jackson", "tp"]
+        },
+        {
+          "slug": "03-erreurs-dead-letter",
+          "title": "Erreurs et dead letter topic",
+          "summary": "Un message qui fait planter le consumer : nouvelles tentatives avec DefaultErrorHandler, puis mise à l'écart dans un dead letter topic avec DeadLetterPublishingRecoverer.",
+          "minutes": 40,
+          "tags": ["DefaultErrorHandler", "DeadLetterPublishingRecoverer", "dlt", "retry", "poison pill", "ErrorHandlingDeserializer", "tp"]
+        },
+        {
+          "slug": "04-mini-projet",
+          "title": "Mini-projet : commandes, stock et notifications",
+          "summary": "La boutique complète : le stock publie des alertes, les notifications les lisent, et deux instances de l'application se partagent les partitions.",
+          "minutes": 60,
+          "tags": ["projet", "microservices", "événements", "spring kafka", "consumer group", "tp"]
+        }
+      ]
+    }
+  ]
+}

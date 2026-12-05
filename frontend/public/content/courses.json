@@ -143,6 +143,19 @@
         "tls",
         "labo"
       ]
+    },
+    {
+      "id": "kafka",
+      "title": "Kafka et les événements",
+      "description": "Faire communiquer des services par événements avec Apache Kafka : topics, partitions, consumer groups, garanties de livraison, puis une vraie boutique en Spring Boot sur ton PC.",
+      "icon": "K",
+      "level": "Intermédiaire",
+      "tags": [
+        "kafka",
+        "événements",
+        "microservices",
+        "spring"
+      ]
     }
   ]
 }
