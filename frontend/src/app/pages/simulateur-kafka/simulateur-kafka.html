@@ -1,0 +1,30 @@
+<div class="page">
+  <h1>Simulateur Kafka</h1>
+  <p class="lead">
+    Envoie des messages dans un topic, regarde dans quelle partition ils tombent, ajoute des
+    consumers à un groupe et arrête des brokers. Tout se passe dans ton navigateur.
+  </p>
+
+  <form class="setup" (submit)="appliquer($event)" aria-label="Configuration du topic">
+    <label>
+      Partitions
+      <select [value]="partitions()" (change)="partitions.set(+$any($event.target).value)">
+        @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+          <option [value]="n" [selected]="n === partitions()">{{ n }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Brokers
+      <select [value]="brokers()" (change)="brokers.set(+$any($event.target).value)">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <option [value]="n" [selected]="n === brokers()">{{ n }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit" class="ksim-apply">Recréer le topic</button>
+    <small>Recréer le topic efface tout. Réplication = min(3, brokers).</small>
+  </form>
+
+  <app-kafka-simulator [config]="config()" />
+</div>

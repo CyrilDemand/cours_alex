@@ -1,5 +1,8 @@
 import {
+  ApplicationRef,
   Component,
+  EnvironmentInjector,
+  afterRenderEffect,
   DestroyRef,
   ElementRef,
   computed,
@@ -37,6 +40,11 @@ export class LessonPage {
   private readonly title = inject(Title);
   /** VM Linux des blocs :::labo (démarrée seulement au clic sur « Démarrer le labo »). */
   private readonly labo = inject(LaboVm);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly envInjector = inject(EnvironmentInjector);
+  /** Simulateurs des blocs :::kafka montés dans la leçon affichée. */
+  private demonterKafka?: () => void;
+  private jetonKafka = 0;
   private readonly prose = viewChild<ElementRef<HTMLElement>>('prose');
 
   protected readonly ref = computed(() => this.content.find(this.chapter(), this.lesson()));
@@ -70,7 +78,28 @@ export class LessonPage {
       const el = this.prose()?.nativeElement;
       if (el) afficherEtatLabo(el, etat, progression);
     });
-    inject(DestroyRef).onDestroy(() => this.labo.arreter());
+    // Blocs :::kafka : le simulateur (chargé à la demande) est monté une fois le HTML affiché.
+    afterRenderEffect(() => {
+      this.rendered();
+      const el = this.prose()?.nativeElement;
+      untracked(() => this.monterKafka(el));
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.labo.arreter();
+      this.jetonKafka++;
+      this.demonterKafka?.();
+    });
+  }
+
+  private monterKafka(el: HTMLElement | undefined): void {
+    this.demonterKafka?.();
+    this.demonterKafka = undefined;
+    const jeton = ++this.jetonKafka;
+    if (!el?.querySelector('[data-kafka]')) return;
+    void import('../../core/kafka/kafka-block').then((m) => {
+      if (jeton !== this.jetonKafka) return;
+      this.demonterKafka = m.monterBlocsKafka(el, this.appRef, this.envInjector);
+    });
   }
 
   /**

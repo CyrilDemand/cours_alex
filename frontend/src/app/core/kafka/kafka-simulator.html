@@ -1,0 +1,238 @@
+@let v = vue();
+@let s = v.s;
+
+<div class="ksim">
+  <div class="ksim-row">
+    <!-- Producteur -->
+    <form class="ksim-card ksim-producer" (submit)="envoyer($event)" aria-label="Producteur">
+      <h3 class="ksim-h">Producteur</h3>
+      <div class="ksim-fields">
+        <label [for]="uid + '-cle'">
+          <span>Clé <small>(facultative)</small></span>
+          <input
+            [id]="uid + '-cle'"
+            type="text"
+            autocomplete="off"
+            placeholder="ex. client-1"
+            [value]="cle()"
+            (input)="cle.set($any($event.target).value)"
+          />
+        </label>
+        <label [for]="uid + '-val'">
+          <span>Valeur</span>
+          <input
+            [id]="uid + '-val'"
+            type="text"
+            autocomplete="off"
+            placeholder="ex. commande 42"
+            [value]="valeur()"
+            (input)="valeur.set($any($event.target).value)"
+          />
+        </label>
+        <button type="submit" class="ksim-btn ksim-btn-primary">Envoyer</button>
+      </div>
+      <p class="ksim-hint">
+        Avec une clé, Kafka calcule <code>murmur2(clé) % {{ s.partitions.length }}</code> : même
+        clé, même partition. Sans clé, le simulateur fait un tour de rôle (le vrai client remplit
+        une partition par lot avant de changer).
+      </p>
+    </form>
+
+    <!-- Brokers -->
+    <section class="ksim-card ksim-brokers" aria-label="Brokers">
+      <h3 class="ksim-h">
+        Brokers <small>réplication × {{ s.facteurReplication }}</small>
+      </h3>
+      <ul>
+        @for (b of s.brokers; track b.id) {
+          <li [class.off]="!b.actif">
+            <span class="ksim-dot" aria-hidden="true"></span>
+            <span
+              >Broker {{ b.id }} <small>{{ b.actif ? 'en marche' : 'arrêté' }}</small></span
+            >
+            <button
+              type="button"
+              class="ksim-btn ksim-btn-small"
+              [attr.aria-label]="(b.actif ? 'Arrêter' : 'Relancer') + ' le broker ' + b.id"
+              (click)="basculerBroker(b.id, b.actif)"
+            >
+              {{ b.actif ? 'Arrêter' : 'Relancer' }}
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <!-- Topic : une colonne par partition -->
+  <section class="ksim-card" aria-label="Topic">
+    <div class="ksim-topic-head">
+      <h3 class="ksim-h">
+        Topic <code>{{ s.topic }}</code> <small>{{ s.nbMessages }} message(s)</small>
+      </h3>
+      <button type="button" class="ksim-btn" (click)="reinitialiser()">Réinitialiser</button>
+    </div>
+    <div class="ksim-partitions">
+      @for (p of s.partitions; track p.index) {
+        <div class="ksim-col" [class.offline]="p.leader === null">
+          <div class="ksim-col-head">
+            <strong>Partition {{ p.index }}</strong>
+            <small>
+              @if (p.leader === null) {
+                <span class="ksim-ko">hors ligne</span>
+              } @else {
+                leader : B{{ p.leader }}
+              }
+            </small>
+            <small class="ksim-replicas">
+              @for (r of p.replicas; track r) {
+                <span
+                  [class.isr]="p.isr.includes(r)"
+                  [class.lead]="r === p.leader"
+                  [attr.title]="p.isr.includes(r) ? 'dans l’ISR' : 'hors ISR'"
+                  >B{{ r }}</span
+                >
+              }
+            </small>
+            @for (l of lecteurs()[p.index]; track l.groupe) {
+              <small class="ksim-reader" [class.none]="!l.consumer">
+                {{ l.groupe }} : {{ l.consumer ? nomConsumer(l.consumer) : '—' }}
+              </small>
+            }
+          </div>
+          <ol class="ksim-log" [attr.aria-label]="'Messages de la partition ' + p.index">
+            @for (m of p.messages; track m.offset) {
+              @for (l of lecteurs()[p.index]; track l.groupe) {
+                @if (l.commit === m.offset) {
+                  <li class="ksim-pos" aria-hidden="true">▸ {{ l.groupe }}</li>
+                }
+              }
+              <li class="ksim-msg" [style.--kc]="couleur(m.cle)">
+                <span class="ksim-off">{{ m.offset }}</span>
+                <span class="ksim-kv">
+                  <span class="ksim-key">{{ m.cle ?? 'sans clé' }}</span>
+                  <span class="ksim-val">{{ m.valeur }}</span>
+                </span>
+              </li>
+            } @empty {
+              <li class="ksim-empty">vide</li>
+            }
+            @for (l of lecteurs()[p.index]; track l.groupe) {
+              @if (p.messages.length && l.commit === p.messages.length) {
+                <li class="ksim-pos done" aria-hidden="true">✓ {{ l.groupe }} à jour</li>
+              }
+            }
+          </ol>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Consumer groups -->
+  <section class="ksim-card" aria-label="Consumer groups">
+    <h3 class="ksim-h">Consumer groups</h3>
+    <div class="ksim-groups">
+      @for (g of s.groupes; track g.nom) {
+        <div class="ksim-group">
+          <p class="ksim-group-title">
+            <strong>{{ g.nom }}</strong>
+            <small
+              >lag {{ s.lagTotal(g) }} · lus {{ s.lus(g) }} · rééquilibrages
+              {{ g.rebalances }}</small
+            >
+          </p>
+          <ul class="ksim-consumers">
+            @for (c of g.consumers; track c.num) {
+              <li [class.idle]="!c.partitions.length">
+                <span class="ksim-c">{{ nomConsumer(c) }}</span>
+                @if (c.partitions.length) {
+                  partition{{ c.partitions.length > 1 ? 's' : '' }} {{ c.partitions.join(', ') }}
+                } @else {
+                  inactif
+                }
+                <button
+                  type="button"
+                  class="ksim-btn ksim-btn-small ksim-x"
+                  [attr.aria-label]="'Retirer ' + nomConsumer(c) + ' du groupe ' + g.nom"
+                  (click)="retirerConsumer(g.nom, c.num)"
+                >
+                  ✕
+                </button>
+              </li>
+            } @empty {
+              <li class="idle">aucun consumer</li>
+            }
+          </ul>
+          <table class="ksim-lag">
+            <caption class="sr-only">
+              Offsets du groupe
+              {{
+                g.nom
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Partition</th>
+                <th scope="col">Commité</th>
+                <th scope="col">Fin</th>
+                <th scope="col">Lag</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of s.partitions; track p.index) {
+                <tr>
+                  <td>{{ p.index }}</td>
+                  <td>{{ g.commits[p.index] }}</td>
+                  <td>{{ p.messages.length }}</td>
+                  <td [class.ksim-ko]="lag(g, p.index) > 0">{{ lag(g, p.index) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="ksim-actions">
+            <button
+              type="button"
+              class="ksim-btn"
+              [disabled]="g.consumers.length >= maxConsumers"
+              (click)="ajouterConsumer(g.nom)"
+            >
+              + Consumer
+            </button>
+            <button type="button" class="ksim-btn ksim-btn-primary" (click)="lire(g.nom, false)">
+              Lire
+            </button>
+            <button type="button" class="ksim-btn" (click)="lire(g.nom, true)">Tout lire</button>
+          </div>
+        </div>
+      }
+      <form class="ksim-group ksim-new" (submit)="ajouterGroupe($event)">
+        <label [for]="uid + '-grp'">Nouveau groupe</label>
+        <input
+          [id]="uid + '-grp'"
+          type="text"
+          autocomplete="off"
+          placeholder="ex. stock"
+          [value]="nouveauGroupe()"
+          (input)="nouveauGroupe.set($any($event.target).value)"
+        />
+        <button type="submit" class="ksim-btn">Créer le groupe</button>
+        <small
+          >« Lire » : chaque consumer lit un message. Deux groupes lisent les mêmes messages, chacun
+          à son rythme.</small
+        >
+      </form>
+    </div>
+  </section>
+
+  <!-- Journal -->
+  <section class="ksim-card" aria-label="Journal des événements">
+    <h3 class="ksim-h">Journal des événements</h3>
+    <ol class="ksim-journal" role="log" aria-live="polite">
+      @for (e of s.journal; track e.id) {
+        <li [class]="'ev-' + e.type">{{ e.texte }}</li>
+      } @empty {
+        <li class="muted">Rien pour l’instant : envoie un message.</li>
+      }
+    </ol>
+  </section>
+</div>

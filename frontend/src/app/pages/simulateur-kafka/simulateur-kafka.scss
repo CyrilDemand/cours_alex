@@ -1,0 +1,53 @@
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.lead {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.8rem;
+  margin: 1rem 0;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  select {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    background: var(--bg-elevated);
+    color: var(--text);
+    font: inherit;
+  }
+
+  small {
+    color: var(--text-muted);
+  }
+}
+
+.ksim-apply {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--kafka);
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--kafka);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--kafka);
+    outline-offset: 2px;
+  }
+}

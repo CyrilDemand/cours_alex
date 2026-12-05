@@ -41,6 +41,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/labo-linux/labo-linux').then((m) => m.LaboLinuxPage),
   },
   {
+    path: 'outils/simulateur-kafka',
+    title: 'Simulateur Kafka',
+    loadComponent: () =>
+      import('./pages/simulateur-kafka/simulateur-kafka').then((m) => m.SimulateurKafkaPage),
+  },
+  {
     path: '**',
     title: 'Page introuvable',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundPage),

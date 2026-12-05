@@ -27,6 +27,17 @@
   --example: #0d9488;
   --exercise: #db2777;
   --labo: #0f766e;
+  // Simulateur Kafka (:::kafka) : accent + une couleur par clé de message.
+  --kafka: #c2410c;
+  --kafka-sans-cle: #94a3b8;
+  --kafka-k0: #2563eb;
+  --kafka-k1: #16a34a;
+  --kafka-k2: #d97706;
+  --kafka-k3: #9333ea;
+  --kafka-k4: #db2777;
+  --kafka-k5: #0891b2;
+  --kafka-k6: #65a30d;
+  --kafka-k7: #dc2626;
 
   // Terminal du labo Linux : sombre dans les deux thèmes.
   --term-bg: #0b1120;
@@ -56,6 +67,16 @@
   --example: #2dd4bf;
   --exercise: #f472b6;
   --labo: #2dd4bf;
+  --kafka: #fb923c;
+  --kafka-sans-cle: #64748b;
+  --kafka-k0: #60a5fa;
+  --kafka-k1: #4ade80;
+  --kafka-k2: #fbbf24;
+  --kafka-k3: #c084fc;
+  --kafka-k4: #f472b6;
+  --kafka-k5: #22d3ee;
+  --kafka-k6: #a3e635;
+  --kafka-k7: #f87171;
 
   color-scheme: dark;
 }
@@ -729,4 +750,26 @@ table {
     margin-inline: -0.5rem;
     border-radius: 0;
   }
+}
+
+// Simulateur Kafka : :::kafka (le simulateur est le composant core/kafka/kafka-simulator ;
+// les étapes réutilisent les styles .labo-steps / .labo-step / .labo-mark).
+.labo.kafka {
+  --labo: var(--kafka);
+}
+
+.kafka .kafka-host {
+  margin: 0.75rem 0;
+}
+
+.kafka .kafka-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.kafka .kafka-actions .labo-score {
+  margin-left: 0;
 }
