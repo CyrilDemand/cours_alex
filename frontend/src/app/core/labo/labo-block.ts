@@ -139,7 +139,10 @@ async function preparer(bloc: HTMLElement, vm: LaboVm): Promise<void> {
   const check = bloc.querySelector<HTMLButtonElement>('[data-labo-check]');
   if (check) check.hidden = false;
   bouton(bloc, 'reset').hidden = false;
-  statut(bloc, 'Le labo est prêt : tape tes commandes dans le terminal.');
+  statut(
+    bloc,
+    'Le labo est prêt : tu es sur labo. Pour une autre machine, tape machine serveur (ou routeur, distant), puis exit pour revenir.',
+  );
 }
 
 // --- Utilitaires -----------------------------------------------------------------------

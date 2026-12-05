@@ -325,6 +325,8 @@ Une sauvegarde qu'on n'a jamais essayé de **restaurer** n'est pas une sauvegard
 :::labo TP : durcir serveur
 Un audit de `serveur` a relevé plusieurs problèmes. Corrige-les.
 
+Le terminal s'ouvre sur ton poste, `labo`. Les étapes 1 et 4 se font **sur `serveur`** : tape d'abord `machine serveur` (l'invite devient `etudiant@serveur`), puis `exit` pour revenir sur `labo`. Sur `labo`, `ss -tlnp` ne montre que le port 22 : c'est normal, le port 7 est ouvert sur `serveur`.
+
 @setup dans serveur iptables -P INPUT ACCEPT && dans serveur iptables -F INPUT
 @setup dans serveur ss -tln | grep -q ':7 ' || dans serveur setsid nc -lk -p 7 -e /bin/cat </dev/null >/dev/null 2>&1 &
 @setup cp /bin/bash /usr/local/bin/aide-reseau && chmod 4755 /usr/local/bin/aide-reseau
